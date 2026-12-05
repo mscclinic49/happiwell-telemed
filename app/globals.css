@@ -193,3 +193,20 @@
 
 /* ใช้ในฟอร์มแอดมิน */
 :root { --input-bg: var(--card-bg); }
+
+/* G2 (curvature-continuous) corners on large surfaces — progressive enhancement.
+   Browsers without corner-shape keep the plain rounded corners above. Radius = 1.5x (max 36px).
+   Screen only: printed prescriptions stay exactly as before. */
+@supports (corner-shape: squircle) {
+  @media screen {
+    /* 14px -> 21px (cards, panels, list boxes; not buttons, inputs or chat bubbles) */
+    :is(div, section, form, ul, a, label).rounded-\[14px\]:not([class*="max-w-"]) { corner-shape: squircle; border-radius: 21px; }
+    /* 16px -> 24px (cards, popups) and rounded-2xl 16px -> 24px (not chat bubbles) */
+    :is(div, section, form, a).rounded-\[16px\],
+    :is(div, section, form).rounded-2xl:not(.px-3\.5) { corner-shape: squircle; border-radius: 24px; }
+    /* 18px -> 27px (hero, ticket, large cards) */
+    :is(div, section, a).rounded-\[18px\] { corner-shape: squircle; border-radius: 27px; }
+    /* 20px -> 30px (login card) */
+    div.rounded-\[20px\] { corner-shape: squircle; border-radius: 30px; }
+  }
+}
