@@ -1,5 +1,6 @@
 'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -13,7 +14,7 @@ import {
 } from '@tabler/icons-react'
 import { AppointmentTicket, type TicketAppointment } from '@/components/AppointmentTicket'
 import { LineNotifyButton } from '@/components/LineNotifyButton'
-import { bkkDate, bkkTime, dateLabel, DAY_LONG, dayOfWeek, MONTH_SHORT, CANCEL_LEAD_MINUTES, JOIN_EARLY_MINUTES } from '@/lib/slots'
+import { bkkDate, bkkTime, dateLabel, DAY_LONG, dayOfWeek, CANCEL_LEAD_MINUTES, JOIN_EARLY_MINUTES } from '@/lib/slots'
 
 type Prescription = { id: string; issued_at: string; hw_doctors: { full_name: string } | null }
 type Vitals = {
@@ -24,17 +25,17 @@ type Vitals = {
 }
 
 const getBpSt = (s: number) =>
-  s <= 120 ? { label:'ปกติ', color:'text-[var(--hw-green)]', bg:'bg-[var(--hw-mint-bg)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]' }
+  s <= 120 ? { label:'ปกติ', color:'text-[var(--hw-green-dk)]', bg:'bg-[var(--hw-mint-bg)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' }
   : s <= 139 ? { label:'ระวัง', color:'text-yellow-600', bg:'bg-yellow-50', badge:'bg-yellow-100 text-yellow-700' }
   : { label:'สูง', color:'text-red-600', bg:'bg-red-50', badge:'bg-red-100 text-red-700' }
 
 const getDtxSt = (v: number) =>
-  v <= 99  ? { label:'ปกติ', color:'text-[var(--hw-green)]', bg:'bg-[var(--hw-mint-bg)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]' }
+  v <= 99  ? { label:'ปกติ', color:'text-[var(--hw-green-dk)]', bg:'bg-[var(--hw-mint-bg)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' }
   : v <= 125 ? { label:'ระวัง', color:'text-yellow-600', bg:'bg-yellow-50', badge:'bg-yellow-100 text-yellow-700' }
   : { label:'สูง', color:'text-red-600', bg:'bg-red-50', badge:'bg-red-100 text-red-700' }
 
 const getBmiSt = (b: number) =>
-  b < 23 ? { label:'ปกติ', color:'text-[var(--hw-green)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]' }
+  b < 23 ? { label:'ปกติ', color:'text-[var(--hw-green-dk)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' }
   : b < 25 ? { label:'น้ำหนักเกิน', color:'text-yellow-600', badge:'bg-yellow-100 text-yellow-700' }
   : { label:'อ้วน', color:'text-red-600', badge:'bg-red-100 text-red-700' }
 
@@ -44,7 +45,7 @@ const getTrend = (cur: number, prev: number | null) => {
   if (Math.abs(d) < 1) return { Icon: IconMinus, color: 'text-[var(--muted)]', text: '' }
   return d > 0
     ? { Icon: IconTrendingUp, color: 'text-red-400', text: '+' + d.toFixed(0) }
-    : { Icon: IconTrendingDown, color: 'text-[var(--hw-green)]', text: d.toFixed(0) }
+    : { Icon: IconTrendingDown, color: 'text-[var(--hw-green-dk)]', text: d.toFixed(0) }
 }
 
 function minutesUntil(iso: string, now: number) {
@@ -159,9 +160,9 @@ export default function Dashboard() {
           .in('status', ['pending', 'confirmed'])
           .gte('scheduled_at', since)
           .order('scheduled_at', { ascending: true }).limit(5),
-        supabase.from('hw_prescriptions')
-          .select('id, issued_at, hw_doctors(full_name)')
-          .eq('user_id', user!.id).order('issued_at', { ascending: false }).limit(1).maybeSingle(),
+        supabase.from('hw_rx')
+          .select('id, issued_at:created_at, hw_doctors(full_name)')
+          .eq('patient_id', user!.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         supabase.from('hw_dtx_records').select('value').eq('user_id', user!.id).order('measured_at', { ascending: false }).limit(2),
         supabase.from('hw_bp_records').select('systolic,diastolic,pulse').eq('user_id', user!.id).order('measured_at', { ascending: false }).limit(2),
         supabase.from('hw_doctors').select('avatar_url').eq('is_active', true).not('avatar_url', 'is', null).limit(3),
@@ -223,7 +224,6 @@ export default function Dashboard() {
   const hasVitals = vitals.lastBp || vitals.lastDtx != null || bmi
 
   const today = bkkDate(new Date(now))
-  const [, tm, td] = today.split('-').map(Number)
   const [next, ...later] = upcoming
 
   return (
@@ -232,7 +232,7 @@ export default function Dashboard() {
       {/* Greeting */}
       <header>
         <h1 className="font-display text-[1.7rem] font-semibold leading-tight">{firstName ? `สวัสดี คุณ${firstName}` : 'สวัสดี'}</h1>
-        <p className="text-sm text-[var(--muted)]">{`วัน${DAY_LONG[dayOfWeek(today)]}ที่ ${td} ${MONTH_SHORT[tm - 1]}`}</p>
+        <p className="text-sm text-[var(--muted)]">{`วัน${DAY_LONG[dayOfWeek(today)]} ${thDate(today)}`}</p>
       </header>
 
       {/* ── นัดถัดไป หรือชวนนัด ── */}
@@ -297,7 +297,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold text-sm">{'ค่าสุขภาพล่าสุด'}</h2>
           <button onClick={() => router.push('/health-book/record')}
-            className="text-xs text-[var(--hw-green)]">{'ดูสมุดสุขภาพ →'}</button>
+            className="text-xs text-[var(--hw-green-dk)]">{'ดูสมุดสุขภาพ →'}</button>
         </div>
 
         {hasVitals ? (
@@ -319,10 +319,10 @@ export default function Dashboard() {
               {vitals.lastBp?.pulse && (
                 <button className="rounded-xl p-3 bg-[var(--hw-mint-bg)] text-left w-full" onClick={() => router.push('/health-book/record')}>
                   <p className="text-xs text-[var(--muted)] mb-1">{'ชีพจร'}</p>
-                  <p className="text-lg font-bold text-[var(--hw-green)]">
+                  <p className="text-lg font-bold text-[var(--hw-green-dk)]">
                     {vitals.lastBp.pulse}<span className="text-xs font-normal text-[var(--muted)] ml-1">{'bpm'}</span>
                   </p>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green)] mt-1 inline-block">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] mt-1 inline-block">
                     {vitals.lastBp.pulse >= 60 && vitals.lastBp.pulse <= 100 ? 'ปกติ' : 'ผิดปกติ'}
                   </span>
                 </button>
@@ -361,7 +361,7 @@ export default function Dashboard() {
             className="w-full bg-[var(--card-bg)] border border-[var(--border)] border-dashed rounded-[14px] p-5 text-center hover:border-[var(--hw-green)] transition-colors">
             <p className="text-2xl mb-1.5">{'📓'}</p>
             <p className="text-sm font-medium text-[var(--muted)]">{'ยังไม่มีข้อมูลสุขภาพ'}</p>
-            <p className="text-xs text-[var(--hw-green)] mt-1">{'+ เริ่มบันทึกค่าน้ำตาล/ความดัน'}</p>
+            <p className="text-xs text-[var(--hw-green-dk)] mt-1">{'+ เริ่มบันทึกค่าน้ำตาล/ความดัน'}</p>
           </button>
         )}
       </section>
@@ -370,7 +370,7 @@ export default function Dashboard() {
       {latestRx && (
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <IconPill size={16} className="text-[var(--hw-green)]" />
+            <IconPill size={16} className="text-[var(--hw-green-dk)]" />
             <h2 className="font-semibold text-sm">{'ใบสั่งยาล่าสุด'}</h2>
           </div>
           <Link href="/prescriptions"
@@ -381,10 +381,10 @@ export default function Dashboard() {
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold">{'ใบสั่งยา'}</div>
               <div className="text-xs text-[var(--muted)]">
-                {latestRx.hw_doctors?.full_name} · {new Date(latestRx.issued_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                {latestRx.hw_doctors?.full_name} · {thDate(latestRx.issued_at)}
               </div>
             </div>
-            <span className="text-xs text-[var(--hw-green)] font-medium flex-shrink-0">{'ดู →'}</span>
+            <span className="text-xs text-[var(--hw-green-dk)] font-medium flex-shrink-0">{'ดู →'}</span>
           </Link>
         </section>
       )}

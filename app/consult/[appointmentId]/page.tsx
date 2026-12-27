@@ -101,7 +101,7 @@ function DoctorVitalsPanel({ patientId }: { patientId: string }) {
           <>
             {/* Vitals */}
             <div>
-              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">{'สัญญาณชีพ'}</p>
+              <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">{'สัญญาณชีพ'}</p>
               {vitals.bp_systolic && vitals.bp_diastolic && (
                 <VRow label="ความดัน" value={`${vitals.bp_systolic}/${vitals.bp_diastolic}`} unit="mmHg" />
               )}
@@ -118,7 +118,7 @@ function DoctorVitalsPanel({ patientId }: { patientId: string }) {
             {/* Drug allergy */}
             {vitals.drug_allergy && (
               <div>
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">{'การแพ้ยา'}</p>
+                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">{'การแพ้ยา'}</p>
                 <p className="text-xs text-red-300 leading-relaxed">{vitals.drug_allergy}</p>
               </div>
             )}
@@ -126,7 +126,7 @@ function DoctorVitalsPanel({ patientId }: { patientId: string }) {
             {/* CC */}
             {vitals.cc && (
               <div>
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">{'CC (อาการสำคัญ)'}</p>
+                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">{'CC (อาการสำคัญ)'}</p>
                 <p className="text-xs text-white/80 leading-relaxed">{vitals.cc}</p>
               </div>
             )}
@@ -345,7 +345,7 @@ export default function ConsultPage() {
   if (authLoading || status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-        <IconLoader2 size={28} className="animate-spin text-[var(--hw-green)]" />
+        <IconLoader2 size={28} className="animate-spin text-[var(--hw-green-dk)]" />
       </div>
     )
   }

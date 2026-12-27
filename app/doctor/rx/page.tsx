@@ -1,5 +1,6 @@
 'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
@@ -44,7 +45,7 @@ export default function DoctorRxPage() {
   }, [user])
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-8">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center gap-2 mb-5">
         <IconPill size={20} className="text-[var(--hw-green-dk)]" />
         <h1 className="text-lg font-bold">{'ใบสั่งยา'}</h1>
@@ -78,10 +79,10 @@ export default function DoctorRxPage() {
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                     <span className="flex items-center gap-1 text-xs text-[var(--muted)]">
                       <IconCalendarClock size={11} />
-                      {dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}
+                      {thDate(dt)}
                     </span>
                     {rx.diagnosis && (
-                      <span className="text-xs px-2 py-0.5 bg-[var(--hw-mint-bg)] text-[var(--hw-green)] rounded-full truncate max-w-[160px]">
+                      <span className="text-xs px-2 py-0.5 bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] rounded-full truncate max-w-[160px]">
                         {rx.diagnosis}
                       </span>
                     )}

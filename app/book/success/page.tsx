@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -53,7 +53,7 @@ function SuccessContent() {
   return (
     <div className="max-w-md mx-auto px-5 py-8 pb-12">
       <div className="flex items-center gap-2.5 mb-1">
-        <IconCircleCheckFilled size={28} className="text-[var(--hw-green)]" />
+        <IconCircleCheckFilled size={28} className="text-[var(--hw-green-dk)]" />
         <h1 className="font-display text-2xl font-semibold">{'นัดหมายเรียบร้อย'}</h1>
       </div>
       <p className="text-sm text-[var(--muted)] mb-6">

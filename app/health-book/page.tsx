@@ -8,7 +8,7 @@ import {
   IconPlus, IconTrash, IconChevronRight, IconClock,
   IconTrendingUp, IconTrendingDown, IconMinus, IconBell, IconBellOff,
 } from '@tabler/icons-react'
-import { msUntil } from '@/lib/date'
+import { msUntil, thDate, thDateTime } from '@/lib/date'
 
 type Dtx      = { id: string; value: number; meal_status: string; measured_at: string }
 type Bp       = { id: string; systolic: number; diastolic: number; pulse: number | null; measured_at: string }
@@ -23,20 +23,20 @@ type AForm = 'dtx' | 'bp' | 'med' | 'vaccine' | 'lab' | null
 
 const MEAL: Record<string, string> = { fasting: 'อดอาหาร', before_meal: 'ก่อนอาหาร', after_meal: 'หลังอาหาร', bedtime: 'ก่อนนอน' }
 const dtxSt = (v: number) => v < 70 ? { l:'ต่ำ',   c:'text-[var(--hw-blue)]',    b:'bg-blue-50',               bd:'bg-blue-100 text-[var(--hw-blue)]'    }
-  : v <= 99  ? { l:'ปกติ',  c:'text-[var(--hw-green)]',  b:'bg-[var(--hw-mint-bg)]',   bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]'  }
+  : v <= 99  ? { l:'ปกติ',  c:'text-[var(--hw-green-dk)]',  b:'bg-[var(--hw-mint-bg)]',   bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]'  }
   : v <= 125 ? { l:'ระวัง', c:'text-yellow-600',          b:'bg-yellow-50',             bd:'bg-yellow-100 text-yellow-700'                  }
   :            { l:'สูง',   c:'text-red-600',             b:'bg-red-50',                bd:'bg-red-100 text-red-700'                        }
 const bpSt  = (s: number) => s < 90 ? { l:'ต่ำ',   c:'text-[var(--hw-blue)]',    b:'bg-blue-50',               bd:'bg-blue-100 text-[var(--hw-blue)]'    }
-  : s <= 120 ? { l:'ปกติ',  c:'text-[var(--hw-green)]',  b:'bg-[var(--hw-mint-bg)]',   bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]'  }
+  : s <= 120 ? { l:'ปกติ',  c:'text-[var(--hw-green-dk)]',  b:'bg-[var(--hw-mint-bg)]',   bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]'  }
   : s <= 139 ? { l:'ระวัง', c:'text-yellow-600',          b:'bg-yellow-50',             bd:'bg-yellow-100 text-yellow-700'                  }
   :            { l:'สูง',   c:'text-red-600',             b:'bg-red-50',                bd:'bg-red-100 text-red-700'                        }
-const labSt = { normal: { l:'ปกติ',    c:'text-[var(--hw-green)]', dot:'bg-[var(--hw-green)]', bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]' },
+const labSt = { normal: { l:'ปกติ',    c:'text-[var(--hw-green-dk)]', dot:'bg-[var(--hw-green)]', bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' },
                 warning: { l:'ระวัง',   c:'text-yellow-600',        dot:'bg-yellow-400',        bd:'bg-yellow-100 text-yellow-700'                  },
                 critical:{ l:'ผิดปกติ', c:'text-red-600',           dot:'bg-red-400',           bd:'bg-red-100 text-red-700'                        } }
 const trend = (cur: number, prev: number) => {
   const d = cur - prev
   if (Math.abs(d) < 1) return { Icon: IconMinus, c: 'text-[var(--muted)]', t: '' }
-  return d > 0 ? { Icon: IconTrendingUp, c: 'text-red-400', t: '+' + d.toFixed(0) } : { Icon: IconTrendingDown, c: 'text-[var(--hw-green)]', t: d.toFixed(0) }
+  return d > 0 ? { Icon: IconTrendingUp, c: 'text-red-400', t: '+' + d.toFixed(0) } : { Icon: IconTrendingDown, c: 'text-[var(--hw-green-dk)]', t: d.toFixed(0) }
 }
 
 const ic = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green)]'
@@ -211,7 +211,7 @@ export default function HealthBookDashboard() {
     : null
   const bmiSt = bmiVal == null ? null
     : bmiVal < 18.5 ? { l: 'น้ำหนักน้อย', c: 'text-[var(--hw-blue)]',   b: 'bg-blue-50' }
-    : bmiVal < 23   ? { l: 'ปกติ',          c: 'text-[var(--hw-green)]',  b: 'bg-[var(--hw-mint-bg)]' }
+    : bmiVal < 23   ? { l: 'ปกติ',          c: 'text-[var(--hw-green-dk)]',  b: 'bg-[var(--hw-mint-bg)]' }
     : bmiVal < 27.5 ? { l: 'น้ำหนักเกิน',  c: 'text-yellow-600',         b: 'bg-yellow-50' }
     :                 { l: 'อ้วน',           c: 'text-red-600',            b: 'bg-red-50' }
 
@@ -243,7 +243,7 @@ export default function HealthBookDashboard() {
           <div className={"rounded-[14px] p-4 " + ds.b}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-[var(--muted)] mb-1">{MEAL[d0.meal_status] ?? ''} · {new Date(d0.measured_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</p>
+                <p className="text-xs text-[var(--muted)] mb-1">{MEAL[d0.meal_status] ?? ''} · {thDateTime(d0.measured_at)}</p>
                 <p className={"text-4xl font-bold " + ds.c}>{d0.value} <span className="text-sm font-normal text-[var(--muted)]">mg/dL</span></p>
                 <span className={"text-xs px-2.5 py-0.5 rounded-full mt-2 inline-block " + ds.bd}>{ds.l}</span>
               </div>
@@ -272,7 +272,7 @@ export default function HealthBookDashboard() {
           <div className={"rounded-[14px] p-4 " + bs.b}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-[var(--muted)] mb-1">{new Date(b0.measured_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</p>
+                <p className="text-xs text-[var(--muted)] mb-1">{thDateTime(b0.measured_at)}</p>
                 <p className={"text-4xl font-bold " + bs.c}>{b0.systolic}/{b0.diastolic} <span className="text-sm font-normal text-[var(--muted)]">mmHg</span></p>
                 <div className="flex items-center gap-2 mt-2">
                   <span className={"text-xs px-2.5 py-0.5 rounded-full " + bs.bd}>{bs.l}</span>
@@ -291,7 +291,7 @@ export default function HealthBookDashboard() {
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-sm">{'BMI & ข้อมูลสุขภาพ'}</h2>
             <span className="text-xs text-[var(--muted)]">
-              {new Date(vitalSnap.recorded_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+              {thDate(vitalSnap.recorded_at)}
             </span>
           </div>
 
@@ -308,20 +308,20 @@ export default function HealthBookDashboard() {
           <div className="grid grid-cols-3 gap-2">
             {vitalSnap.spo2 != null && (
               <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-3 py-3 text-center">
-                <p className="text-[10px] text-[var(--muted)] mb-1">{'SpO₂'}</p>
+                <p className="text-xs text-[var(--muted)] mb-1">{'SpO₂'}</p>
                 <p className="text-xl font-bold text-[var(--hw-blue)]">{vitalSnap.spo2}<span className="text-xs font-normal text-[var(--muted)]"> %</span></p>
               </div>
             )}
             {vitalSnap.temperature != null && (
               <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-3 py-3 text-center">
-                <p className="text-[10px] text-[var(--muted)] mb-1">{'อุณหภูมิ'}</p>
+                <p className="text-xs text-[var(--muted)] mb-1">{'อุณหภูมิ'}</p>
                 <p className="text-xl font-bold text-[var(--hw-orange)]">{vitalSnap.temperature}<span className="text-xs font-normal text-[var(--muted)]"> °C</span></p>
               </div>
             )}
             {vitalSnap.pulse != null && (
               <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-3 py-3 text-center">
-                <p className="text-[10px] text-[var(--muted)] mb-1">{'ชีพจร'}</p>
-                <p className="text-xl font-bold text-[var(--hw-green)]">{vitalSnap.pulse}<span className="text-xs font-normal text-[var(--muted)]"> bpm</span></p>
+                <p className="text-xs text-[var(--muted)] mb-1">{'ชีพจร'}</p>
+                <p className="text-xl font-bold text-[var(--hw-green-dk)]">{vitalSnap.pulse}<span className="text-xs font-normal text-[var(--muted)]"> bpm</span></p>
               </div>
             )}
           </div>
@@ -353,7 +353,7 @@ export default function HealthBookDashboard() {
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm font-semibold truncate">{m.name}</p>
                     {m.reminder_enabled ? <IconBell size={13} className="text-[var(--hw-orange)] flex-shrink-0"/> : <IconBellOff size={13} className="text-[var(--muted)] flex-shrink-0"/>}
-                    {m.source === 'clinic' && <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green)] px-1.5 py-0.5 rounded-full">คลินิก</span>}
+                    {m.source === 'clinic' && <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] px-1.5 py-0.5 rounded-full">คลินิก</span>}
                   </div>
                   <p className="text-xs text-[var(--muted)]">{[m.dosage, m.frequency].filter(Boolean).join(' · ')}</p>
                 </div>
@@ -389,8 +389,8 @@ export default function HealthBookDashboard() {
               return (
                 <div key={v.id} className={"bg-[var(--card-bg)] border rounded-[14px] px-4 py-3 " + (od ? 'border-red-200' : 'border-[var(--border)]')}>
                   <p className="text-sm font-semibold">{v.vaccine_name} <span className="text-xs font-normal text-[var(--muted)]">เข็มที่ {v.dose_number}</span></p>
-                  <p className="text-xs text-[var(--muted)]">{new Date(v.vaccinated_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}{v.hospital ? ' · ' + v.hospital : ''}</p>
-                  {v.next_due_date && <p className={"text-xs mt-0.5 " + (od ? 'text-red-500' : ds ? 'text-yellow-600' : 'text-[var(--hw-green)]')}>{od ? '⚠️ เลยกำหนด' : '📅 ครั้งถัดไป'}: {new Date(v.next_due_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}</p>}
+                  <p className="text-xs text-[var(--muted)]">{thDate(v.vaccinated_date)}{v.hospital ? ' · ' + v.hospital : ''}</p>
+                  {v.next_due_date && <p className={"text-xs mt-0.5 " + (od ? 'text-red-500' : ds ? 'text-yellow-600' : 'text-[var(--hw-green-dk)]')}>{od ? '⚠️ เลยกำหนด' : '📅 ครั้งถัดไป'}: {thDate(v.next_due_date)}</p>}
                 </div>
               )
             })}
@@ -407,11 +407,11 @@ export default function HealthBookDashboard() {
             {/* Mode toggle */}
             <div className="flex rounded-[10px] border border-[var(--border)] overflow-hidden">
               <button onClick={() => setLabMode('file')}
-                className={"flex-1 py-2 text-xs font-medium transition-colors " + (labMode === 'file' ? 'bg-[var(--hw-green)] text-white' : 'text-[var(--muted)]')}>
+                className={"flex-1 py-2 text-xs font-medium transition-colors " + (labMode === 'file' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)]')}>
                 {'📎 อัพโหลดไฟล์'}
               </button>
               <button onClick={() => setLabMode('manual')}
-                className={"flex-1 py-2 text-xs font-medium transition-colors " + (labMode === 'manual' ? 'bg-[var(--hw-green)] text-white' : 'text-[var(--muted)]')}>
+                className={"flex-1 py-2 text-xs font-medium transition-colors " + (labMode === 'manual' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)]')}>
                 {'✏️ กรอกเอง'}
               </button>
             </div>
@@ -424,7 +424,7 @@ export default function HealthBookDashboard() {
                   <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
                     onChange={e => setLabFile(e.target.files?.[0] ?? null)} />
                   {labFile
-                    ? <><span className="text-2xl">📄</span><span className="text-xs font-medium text-[var(--hw-green)] text-center px-2 break-all">{labFile.name}</span><span className="text-xs text-[var(--muted)]">แตะเพื่อเปลี่ยนไฟล์</span></>
+                    ? <><span className="text-2xl">📄</span><span className="text-xs font-medium text-[var(--hw-green-dk)] text-center px-2 break-all">{labFile.name}</span><span className="text-xs text-[var(--muted)]">แตะเพื่อเปลี่ยนไฟล์</span></>
                     : <><span className="text-2xl">📂</span><span className="text-xs text-[var(--muted)]">แตะเพื่อเลือกไฟล์</span></>}
                 </label>
               </div>
@@ -453,7 +453,7 @@ export default function HealthBookDashboard() {
         {labList.length > 0 ? (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] overflow-hidden">
             <div className="px-4 py-2 bg-[var(--background)] border-b border-[var(--border)]">
-              <p className="text-xs text-[var(--muted)]">ผลตรวจวันที่ {labDate ? new Date(labDate).toLocaleDateString('th-TH', { dateStyle: 'medium' }) : ''}</p>
+              <p className="text-xs text-[var(--muted)]">ผลตรวจวันที่ {labDate ? thDate(labDate) : ''}</p>
             </div>
             {labList.map((l, i) => {
               const st = labSt[l.status] ?? labSt.normal
@@ -482,7 +482,7 @@ export default function HealthBookDashboard() {
               <div key={v.id} className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold truncate">{v.hospital}</p>
-                  <span className="text-xs text-[var(--muted)] flex-shrink-0">{new Date(v.visit_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}</span>
+                  <span className="text-xs text-[var(--muted)] flex-shrink-0">{thDate(v.visit_date)}</span>
                 </div>
                 {v.doctor && <p className="text-xs text-[var(--muted)] mt-0.5">{'👨‍⚕️ '}{v.doctor}</p>}
                 {v.chief_complaint && <p className="text-xs text-[var(--muted)] mt-0.5">{v.chief_complaint}</p>}

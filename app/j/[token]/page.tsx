@@ -69,7 +69,7 @@ export default function JoinPage() {
             <a href="https://line.me/R/ti/p/@p49clinic" className="inline-block px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-[#06C755]">{'แชทกับคลินิกทาง LINE'}</a>
           </div>
         ) : !info ? (
-          <IconLoader2 size={28} className="animate-spin text-[var(--hw-green)]" />
+          <IconLoader2 size={28} className="animate-spin text-[var(--hw-green-dk)]" />
         ) : info.status === 'cancelled' ? (
           <div>
             <h1 className="font-display text-2xl font-semibold mb-2">{'นัดนี้ถูกยกเลิกแล้ว'}</h1>

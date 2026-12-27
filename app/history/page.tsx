@@ -1,5 +1,7 @@
-﻿'use client'
+'use client'
 
+import { msUntil, thDateTime } from '@/lib/date'
+import { JOIN_EARLY_MINUTES } from '@/lib/slots'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import Link from 'next/link'
@@ -70,30 +72,29 @@ export default function HistoryPage() {
         {appts.map(a => {
           const cfg = STATUS_CFG[a.status] ?? STATUS_CFG.pending
           const dt = new Date(a.scheduled_at)
-          const isUpcoming = dt > new Date() && a.status !== 'cancelled'
+          // เข้าห้องได้ตั้งแต่ 15 นาทีก่อนนัด ถึง 2 ชั่วโมงหลังเวลานัด
+          const diff = msUntil(dt)
+          const canJoin = (a.status === 'pending' || a.status === 'confirmed') && diff < JOIN_EARLY_MINUTES * 60_000 && diff > -2 * 3600_000
           const hasDigitalRx = a.hw_rx.length > 0
           const hasPrescription = hasDigitalRx || a.hw_prescriptions.length > 0
 
           return (
             <div key={a.id} className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4">
-              <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-start justify-between gap-3 mb-3 last:mb-0">
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center gap-1.5 font-semibold text-sm">
                     <IconStethoscope size={14} className="text-[var(--hw-green-dk)] flex-shrink-0" />
                     <span className="truncate">{a.hw_doctors?.full_name ?? 'แพทย์'}</span>
-                    {a.hw_doctors?.specialty && (
-                      <span className="text-xs text-[var(--muted)] font-normal truncate">· {a.hw_doctors.specialty}</span>
-                    )}
                   </div>
                   <div className="text-xs text-[var(--muted)]">
-                    {dt.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}
+                    {thDateTime(dt)}
                   </div>
                   {a.symptoms && (
                     <p className="text-xs text-[var(--muted)] line-clamp-1 mt-0.5">{a.symptoms}</p>
                   )}
                 </div>
                 <span
-                  className="flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full flex-shrink-0"
+                  className="flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full flex-shrink-0"
                   style={{ color: cfg.color, background: cfg.bg }}
                 >
                   <cfg.Icon size={11} />
@@ -101,12 +102,12 @@ export default function HistoryPage() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                {isUpcoming && (
+              <div className="flex items-center gap-2 empty:hidden">
+                {canJoin && (
                   <Link
                     href={`/consult/${a.id}`}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white"
-                    style={{ background: 'var(--hw-green)' }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--hw-on-primary)]"
+                    style={{ background: 'var(--hw-primary)' }}
                   >
                     <IconVideo size={13} />
                     {'เข้าห้องปรึกษา'}

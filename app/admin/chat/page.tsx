@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDateTime, thTime } from '@/lib/date'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import Image from 'next/image'
@@ -49,8 +50,8 @@ function timeLabel(iso: string) {
   if (diff < 60000) return 'เมื่อกี้'
   if (diff < 3600000) return `${Math.floor(diff / 60000)} นาทีที่แล้ว`
   if (d.toDateString() === now.toDateString())
-    return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-  return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    return thTime(d)
+  return thDateTime(d)
 }
 
 function patientName(c: Conversation) {
@@ -451,11 +452,11 @@ export default function AdminChatPage() {
         {/* Mobile: tab toggle */}
         <div className="flex lg:hidden gap-1 text-xs">
           <button onClick={() => setVitalsTab('chat')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'chat' ? 'bg-[var(--hw-green-dk)] text-white' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10'}`}>
+            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'chat' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10'}`}>
             {'แชท'}
           </button>
           <button onClick={() => setVitalsTab('vitals')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'vitals' ? 'bg-[var(--hw-green-dk)] text-white' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10'}`}>
+            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'vitals' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10'}`}>
             {'Vitals'}
           </button>
         </div>
@@ -473,13 +474,13 @@ export default function AdminChatPage() {
               return (
                 <div key={msg.id} className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}>
                   {!isAdmin && (
-                    <div className="w-7 h-7 rounded-full bg-[var(--border)] flex items-center justify-center text-[var(--muted)] text-[10px] mr-2 flex-shrink-0 self-end mb-1">
+                    <div className="w-7 h-7 rounded-full bg-[var(--border)] flex items-center justify-center text-[var(--muted)] text-xs mr-2 flex-shrink-0 self-end mb-1">
                       <IconUser size={13} />
                     </div>
                   )}
                   <div className="max-w-[72%]">
                     <MsgContent content={msg.content} isAdmin={isAdmin} />
-                    <div className={`text-[10px] text-[var(--muted)] mt-0.5 ${isAdmin ? 'text-right' : ''}`}>
+                    <div className={`text-xs text-[var(--muted)] mt-0.5 ${isAdmin ? 'text-right' : ''}`}>
                       {timeLabel(msg.created_at)}
                     </div>
                   </div>
@@ -526,13 +527,13 @@ export default function AdminChatPage() {
       <div className={`flex flex-col border-r border-[var(--border)] bg-[var(--card-bg)] flex-shrink-0 w-full md:w-64 ${activeId ? 'hidden md:flex' : 'flex'}`}>
         <div className="px-4 py-3 border-b border-[var(--border)]">
           <div className="flex items-center gap-2">
-            <IconMessageCircle2 size={18} className="text-[var(--hw-green)]" />
+            <IconMessageCircle2 size={18} className="text-[var(--hw-green-dk)]" />
             <h1 className="text-base font-bold">{'กล่องข้อความ'}</h1>
-            <span className="ml-auto text-xs bg-[var(--hw-green)] text-white px-2 py-0.5 rounded-full">{convs.length}</span>
+            <span className="ml-auto text-xs bg-[var(--hw-primary)] text-[var(--hw-on-primary)] px-2 py-0.5 rounded-full">{convs.length}</span>
             <button onClick={() => { setShowNew(true); setPatSearch(''); setPatResults([]) }}
               title="เริ่มแชทใหม่"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-white flex-shrink-0 hover:opacity-80 transition-opacity"
-              style={{ background: 'var(--hw-green)' }}>
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--hw-on-primary)] flex-shrink-0 hover:opacity-80 transition-opacity"
+              style={{ background: 'var(--hw-primary)' }}>
               <IconPlus size={15} />
             </button>
           </div>
@@ -588,7 +589,7 @@ export default function AdminChatPage() {
                 <IconUser size={13} className="text-[var(--muted)] flex-shrink-0" />
                 <span className={`text-sm truncate flex-1 ${c.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{patientName(c)}</span>
                 {c.unreadCount > 0 && (
-                  <span className="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none animate-pulse">
+                  <span className="text-xs bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none animate-pulse">
                     {c.unreadCount}
                   </span>
                 )}

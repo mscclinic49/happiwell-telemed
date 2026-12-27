@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import { IconVideo } from '@tabler/icons-react'
-import { bkkDate, bkkTime, dateLabel, DAY_LONG, dayOfWeek, MONTH_SHORT } from '@/lib/slots'
+import { thDate } from '@/lib/date'
+import { bkkDate, bkkTime, dateLabel, DAY_LONG, dayOfWeek } from '@/lib/slots'
 
 export type TicketAppointment = {
   id: string
@@ -28,7 +29,6 @@ export function AppointmentTicket({ appt, live = false, children }: {
   children?: React.ReactNode
 }) {
   const date = bkkDate(new Date(appt.scheduled_at))
-  const [, m, d] = date.split('-').map(Number)
   const doc = appt.hw_doctors
   const st = STATUS[appt.status] ?? STATUS.pending
   const isToday = date === bkkDate()
@@ -53,7 +53,7 @@ export function AppointmentTicket({ appt, live = false, children }: {
           <div>
             <div className="text-sm text-[var(--muted)]">{isToday ? 'วันนี้' : `วัน${DAY_LONG[dayOfWeek(date)]}`}</div>
             <div className="font-display text-[2.1rem] font-semibold leading-none tracking-tight">
-              {d} <span className="text-[1.35rem]">{MONTH_SHORT[m - 1]}</span>
+              {thDate(date)}
             </div>
           </div>
           <div className="text-right">
@@ -83,7 +83,7 @@ export function AppointmentTicket({ appt, live = false, children }: {
               <IconVideo size={13} />{`${doc?.specialty ? doc.specialty + ' ' : ''}วิดีโอคอล ${appt.duration_minutes ?? 15} นาที`}
             </div>
           </div>
-          <span className="text-[11px] text-[var(--muted)] tabular-nums flex-shrink-0">{`#${appt.id.slice(0, 6).toUpperCase()}`}</span>
+          <span className="text-xs text-[var(--muted)] tabular-nums flex-shrink-0">{`#${appt.id.slice(0, 6).toUpperCase()}`}</span>
         </div>
         {appt.symptoms && (
           <p className="text-xs text-[var(--muted)] mt-3 line-clamp-2">{`อาการ: ${appt.symptoms}`}</p>

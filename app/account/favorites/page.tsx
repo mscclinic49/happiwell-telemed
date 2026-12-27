@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
@@ -59,7 +59,7 @@ export default function FavoritesPage() {
           <IconHeartOff size={44} className="mx-auto mb-3 opacity-25" />
           <p className="text-sm font-medium">{'ยังไม่มีแพทย์ที่ชื่นชอบ'}</p>
           <p className="text-xs mt-1 opacity-70">{'กดไอคอนหัวใจบนการ์ดแพทย์เพื่อเพิ่ม'}</p>
-          <Link href="/doctors" className="inline-block mt-4 px-5 py-2.5 rounded-full text-sm font-semibold text-white" style={{ background: 'var(--hw-green)' }}>
+          <Link href="/doctors" className="inline-block mt-4 px-5 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]" style={{ background: 'var(--hw-primary)' }}>
             {'ค้นหาแพทย์'}
           </Link>
         </div>
@@ -73,7 +73,7 @@ export default function FavoritesPage() {
               {doc.avatar_url ? (
                 <img src={doc.avatar_url} alt={doc.full_name} className="w-14 h-14 rounded-full object-cover flex-shrink-0" />
               ) : (
-                <div className="w-14 h-14 rounded-full bg-[var(--hw-green-dk)] flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+                <div className="w-14 h-14 rounded-full bg-[var(--hw-primary)] flex items-center justify-center text-[var(--hw-on-primary)] font-bold text-xl flex-shrink-0">
                   {doc.full_name.replace(/^(นาย|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.|พญ\.|นพ\.)\s*/, '').slice(0, 1)}
                 </div>
               )}
@@ -89,8 +89,8 @@ export default function FavoritesPage() {
               <div className="flex items-center gap-2 flex-shrink-0">
                 <Link
                   href={`/book/${doc.id}`}
-                  className="px-3 py-1.5 rounded-full text-xs font-semibold text-white"
-                  style={{ background: 'var(--hw-green)' }}
+                  className="px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--hw-on-primary)]"
+                  style={{ background: 'var(--hw-primary)' }}
                 >
                   {'นัดหมาย'}
                 </Link>

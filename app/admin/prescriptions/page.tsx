@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDate, thTime } from '@/lib/date'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
@@ -119,7 +120,7 @@ function PrescriptionButtons({ appt, onUploaded }: { appt: Appt; onUploaded: () 
         <button
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[var(--hw-green-dk)] hover:opacity-90 disabled:opacity-50 transition-opacity whitespace-nowrap">
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--hw-on-primary)] bg-[var(--hw-primary)] hover:opacity-90 disabled:opacity-50 transition-opacity whitespace-nowrap">
           {uploading
             ? <span className="w-3 h-3 border border-white/60 border-t-white rounded-full animate-spin" />
             : <IconUpload size={12} />}
@@ -128,7 +129,7 @@ function PrescriptionButtons({ appt, onUploaded }: { appt: Appt; onUploaded: () 
       </div>
 
       {error && (
-        <div className="flex items-center gap-1 text-[10px] text-red-400">
+        <div className="flex items-center gap-1 text-xs text-red-400">
           <IconAlertCircle size={11} />{error}
         </div>
       )}
@@ -184,7 +185,7 @@ export default function AdminPrescriptionsPage() {
 
   if (isAdmin === null || (isAdmin && loading)) {
     return (
-      <div className="max-w-2xl mx-auto px-5 py-10 space-y-2">
+      <div className="max-w-5xl mx-auto px-5 py-10 space-y-2">
         {[1, 2, 3].map(i => <div key={i} className="h-16 rounded-[14px] bg-[var(--card-bg)] border border-[var(--border)] animate-pulse" />)}
       </div>
     )
@@ -192,7 +193,7 @@ export default function AdminPrescriptionsPage() {
   if (!isAdmin) return null
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-6 pb-8">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center gap-2 mb-5">
         <IconPill size={20} className="text-[var(--hw-green-dk)]" />
         <h1 className="text-lg font-bold">{'ใบสั่งยา'}</h1>
@@ -226,11 +227,11 @@ export default function AdminPrescriptionsPage() {
                     )}
                     <span className="flex items-center gap-1 text-xs text-[var(--muted)]">
                       <IconCalendarClock size={11} />
-                      {dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}
+                      {thDate(dt)}
                       {' · '}
-                      {dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                      {thTime(dt)}
                     </span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${STATUS_COLOR[a.status] ?? ''}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLOR[a.status] ?? ''}`}>
                       {STATUS_LABEL[a.status] ?? a.status}
                     </span>
                   </div>

@@ -16,20 +16,36 @@ export function splitThaiName(name: string) {
   return { title, first_name: first ?? '', last_name: last.join(' ') }
 }
 
+/** HN เดียวกันที่เขียนต่างกัน: "4807" = "000004807" */
+const hnVariants = (hn: string) => {
+  if (!/^\d+$/.test(hn)) return [hn]
+  const bare = hn.replace(/^0+/, '') || '0'
+  return [...new Set([hn, bare, bare.padStart(9, '0')])]
+}
+
+/** ชื่อ-สกุลสำหรับเทียบ: ตัดคำนำหน้าและช่องว่าง */
+const nameKey = (name: string) => {
+  const n = splitThaiName(name)
+  return `${n.first_name}${n.last_name}`.replace(/\s+/g, '').toLowerCase()
+}
+
 /**
- * หาคนไข้ telemed จาก HN ก่อน แล้วค่อยเบอร์โทร — ไม่เจอสร้างบัญชีใหม่แบบไม่มีรหัสผ่าน
+ * หาคนไข้ telemed จาก HN ก่อน แล้วค่อยเบอร์โทร + ชื่อ — ไม่เจอสร้างบัญชีใหม่แบบไม่มีรหัสผ่าน
  * (เข้าระบบผ่านลิงก์นัดเท่านั้น จนกว่าคนไข้จะตั้งรหัสผ่านเอง)
  */
 export async function findOrCreatePatient(service: SupabaseClient, p: IncomingPatient): Promise<{ id: string; created: boolean }> {
   const hn = p.hn?.trim() || null
   const phone = digits(p.phone)
   if (hn) {
-    const { data } = await service.from('hw_users').select('id').eq('hn', hn).eq('role', 'patient').limit(1).maybeSingle()
+    const { data } = await service.from('hw_users').select('id').in('hn', hnVariants(hn)).eq('role', 'patient').limit(1).maybeSingle()
     if (data) return { id: data.id, created: false }
   }
+  // เบอร์เดียวกันอาจเป็นคนละคน (แม่ใช้เบอร์เดียวกับลูก) — ใช้บัญชีเดิมเฉพาะเมื่อชื่อตรงกัน และ HN ไม่ขัดกัน
   if (phone.length >= 9) {
-    const { data } = await service.from('hw_users').select('id, phone').eq('role', 'patient').not('phone', 'is', null)
-    const hit = (data ?? []).find(u => digits(u.phone) === phone)
+    const { data } = await service.from('hw_users').select('id, phone, hn, title, first_name, last_name, full_name').eq('role', 'patient').not('phone', 'is', null)
+    const want = nameKey(p.name)
+    const hit = (data ?? []).find(u => digits(u.phone) === phone && (!hn || !u.hn) &&
+      [u.full_name, `${u.first_name ?? ''} ${u.last_name ?? ''}`].some(x => !!x?.trim() && nameKey(x) === want))
     if (hit) {
       if (hn) await service.from('hw_users').update({ hn }).eq('id', hit.id)
       return { id: hit.id, created: false }

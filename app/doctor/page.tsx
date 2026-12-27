@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thTime } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import Link from 'next/link'
@@ -76,7 +77,7 @@ export default function DoctorDashboard() {
   )
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <h1 className="text-xl font-bold mb-1">{'ภาพรวม'}</h1>
       <p className="text-sm text-[var(--muted)] mb-6">
         {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -124,13 +125,13 @@ export default function DoctorDashboard() {
               return (
                 <Link key={a.id} href={`/doctor/appointments/${a.id}`}
                   className="flex items-center gap-3 py-2.5 px-3 rounded-[10px] hover:bg-[var(--hw-green-dk)]/5 transition-colors border border-transparent hover:border-[var(--border)]">
-                  <div className="text-xs font-mono text-[var(--muted)] w-12 flex-shrink-0">
-                    {dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                  <div className="text-xs tabular-nums text-[var(--muted)] w-12 flex-shrink-0">
+                    {thTime(dt)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate text-[var(--foreground)]">{name}</div>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${STATUS_COLOR[a.status] ?? ''}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${STATUS_COLOR[a.status] ?? ''}`}>
                     {STATUS_LABEL[a.status] ?? a.status}
                   </span>
                   <IconChevronRight size={14} className="text-[var(--muted)] flex-shrink-0" />

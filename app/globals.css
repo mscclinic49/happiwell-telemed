@@ -51,8 +51,11 @@
   --foreground:    #1F2937;
   --card-bg:       #FFFFFF;
   --card-elevated: #FFFFFF;
-  --border:        #F3F4F6;
-  --muted:         #6B7280;
+  --border:        #E5E8EC;
+  --muted:         #5B6472;
+  /* เส้นขอบช่องกรอก/การ์ดรายการ (เข้มกว่า --border ให้เห็นขอบชัด) และตัวหนังสือเตือน */
+  --hw-field:      #D9DEE5;
+  --hw-warn:       #B45309;
 }
 
 /* ── Dark Mode ─────────────────────────────────────────── */
@@ -81,6 +84,8 @@
   --card-elevated: #23272F;
   --border:        #2D3139;
   --muted:         #9CA3AF;
+  --hw-field:      #3A404B;
+  --hw-warn:       #FBBF24;
 }
 
 /*

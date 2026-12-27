@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
@@ -87,7 +88,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
           <div>
             <div className="font-bold text-[var(--hw-green-dk)]">{'ยืนยันตัวตนแล้ว'}</div>
             <div className="text-xs text-[var(--hw-green-dk)]/70">
-              {'ยืนยันเมื่อ '}{new Date(kyc.submitted_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+              {'ยืนยันเมื่อ '}{thDate(kyc.submitted_at)}
             </div>
           </div>
         </div>
@@ -98,7 +99,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
           </div>
           <div className="flex gap-2">
             <span className="text-[var(--hw-green-dk)]/70 w-28 flex-shrink-0">{'เลขที่'}</span>
-            <span className="font-semibold font-mono tracking-wider">
+            <span className="font-semibold tabular-nums tracking-wider">
               {kyc.id_number.replace(/^(\d{1})(\d{4})(\d{5})(\d{2})(\d{1})$/, '$1-$2-$3-$4-$5')}
             </span>
           </div>
@@ -119,7 +120,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
           <div>
             <div className="font-bold text-yellow-700">{'รอตรวจสอบ'}</div>
             <div className="text-xs text-yellow-700/70">
-              {'ส่งเมื่อ '}{new Date(kyc.submitted_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+              {'ส่งเมื่อ '}{thDate(kyc.submitted_at)}
             </div>
           </div>
         </div>
@@ -130,7 +131,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
           </div>
           <div className="flex gap-2">
             <span className="text-yellow-700/70 w-28 flex-shrink-0">{'เลขที่'}</span>
-            <span className="font-semibold font-mono tracking-wider">{kyc.id_number}</span>
+            <span className="font-semibold tabular-nums tracking-wider">{kyc.id_number}</span>
           </div>
         </div>
         <p className="text-xs text-yellow-700/70 mt-3">{'ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ'}</p>
@@ -189,7 +190,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
               setIdNumber(idType === 'national_id' ? v.replace(/\D/g, '').slice(0, 13) : v.slice(0, 20))
             }}
             placeholder={idType === 'national_id' ? '1234567890123' : 'AA1234567'}
-            className={`${inputClass} font-mono tracking-widest`}
+            className={`${inputClass} tabular-nums tracking-widest`}
           />
         </div>
 
@@ -227,8 +228,8 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
         )}
 
         <button type="submit" disabled={submitting || !file || (idType === 'national_id' && idNumber.length !== 13)}
-          className="w-full py-3 rounded-full text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40 transition-opacity"
-          style={{ background: 'var(--hw-green)' }}>
+          className="w-full py-3 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
+          style={{ background: 'var(--hw-primary)' }}>
           {submitting ? 'กำลังส่ง...' : 'ส่งข้อมูลยืนยันตัวตน'}
         </button>
       </form>
@@ -393,8 +394,8 @@ export default function ProfilePage() {
         )}
 
         <button type="submit" disabled={saving}
-          className="w-full py-3 rounded-full font-semibold text-white hover:opacity-90 disabled:opacity-40 transition-opacity"
-          style={{ background: 'var(--hw-green)' }}>
+          className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
+          style={{ background: 'var(--hw-primary)' }}>
           {saving ? 'กำลังบันทึก...' : 'บันทึกข้อมูล'}
         </button>
       </form>

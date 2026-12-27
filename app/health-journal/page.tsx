@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import {
@@ -85,8 +86,8 @@ export default function HealthJournalPage() {
         </div>
         <button
           onClick={() => { setShowForm(v => !v); setError(null) }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          style={{ background: 'var(--hw-green)' }}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
+          style={{ background: 'var(--hw-primary)' }}
         >
           {showForm ? <IconX size={16} /> : <IconPlus size={16} />}
           {showForm ? 'ยกเลิก' : 'เพิ่มบันทึก'}
@@ -132,7 +133,7 @@ export default function HealthJournalPage() {
             </div>
           )}
 
-          <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold text-white disabled:opacity-40 hover:opacity-90 transition-opacity" style={{ background: 'var(--hw-green)' }}>
+          <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity" style={{ background: 'var(--hw-primary)' }}>
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
         </form>
@@ -158,7 +159,7 @@ export default function HealthJournalPage() {
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
                 <div className="text-xs text-[var(--muted)]">
-                  {new Date(e.entry_date + 'T00:00:00').toLocaleDateString('th-TH', { dateStyle: 'long' })}
+                  {thDate(e.entry_date)}
                 </div>
                 {e.title && <div className="font-semibold mt-0.5">{e.title}</div>}
               </div>

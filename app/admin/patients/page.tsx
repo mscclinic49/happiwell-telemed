@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
@@ -13,7 +13,7 @@ const sb = createBrowserClient(
 )
 
 type Patient = {
-  id: string
+  id: string; hn: string | null
   full_name: string | null
   first_name: string | null
   last_name: string | null
@@ -35,7 +35,7 @@ export default function AdminPatientsPage() {
   useEffect(() => {
     if (!user) return
     sb.from('hw_users')
-      .select('id, full_name, first_name, last_name, phone, date_of_birth, gender, created_at, identity_verified')
+      .select('id,hn, full_name, first_name, last_name, phone, date_of_birth, gender, created_at, identity_verified')
       .eq('role', 'patient')
       .order('created_at', { ascending: false })
       .then(({ data }) => {
@@ -48,7 +48,7 @@ export default function AdminPatientsPage() {
     if (!search) return true
     const name = p.full_name || `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim()
     return name.toLowerCase().includes(search.toLowerCase()) ||
-      (p.phone ?? '').includes(search)
+      (p.phone ?? '').includes(search) || (p.hn ?? '').replace(/^0+/, '') === search.replace(/^0+/, '')
   })
 
   function displayName(p: Patient) {
@@ -60,19 +60,19 @@ export default function AdminPatientsPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center gap-2 mb-1">
         <IconUsers size={20} className="text-[var(--hw-green-dk)]" />
         <h1 className="text-lg font-bold">{'รายชื่อคนไข้'}</h1>
         <span className="text-xs text-[var(--muted)] bg-[var(--border)] px-2 py-0.5 rounded-full">{patients.length}</span>
       </div>
-      <p className="text-xs text-[var(--muted)] mb-5">{'คลิกเพื่อดูและจัดการข้อมูลคนไข้'}</p>
+      <div className="mb-4" />
 
       <div className="relative mb-5">
         <IconSearch size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
         <input
           type="text" value={search} onChange={e => setSearch(e.target.value)}
-          placeholder={'ค้นหาชื่อ หรือเบอร์โทร...'}
+          placeholder={'ค้นหาชื่อ เบอร์โทร หรือ HN'}
           className="w-full pl-9 pr-4 py-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]"
         />
       </div>
@@ -102,6 +102,7 @@ export default function AdminPatientsPage() {
                         : <IconShieldOff size={14} className="text-orange-400 flex-shrink-0" />}
                     </div>
                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
+                      <span className={`text-xs ${p.hn ? 'text-[var(--muted)]' : 'text-[var(--hw-warn)] font-semibold'}`}>{p.hn ? `HN ${p.hn.replace(/^0+/, '')}` : 'ยังไม่ผูก HN'}</span>
                       {p.phone && (
                         <span className="flex items-center gap-1 text-xs text-[var(--muted)]">
                           <IconPhone size={11} />{p.phone}

@@ -1,13 +1,16 @@
-﻿'use client'
+'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { thDate, thTime } from '@/lib/date'
+import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
 import { ConsultChat } from '@/components/ConsultChat'
+import { RxEditor } from '@/components/RxEditor'
+import { newItem, saveRx, type RxItem } from '@/lib/rx'
 import {
-  IconArrowLeft, IconPill, IconTrash, IconPlus, IconMessage2,
-  IconCheck, IconUser, IconPhone, IconVideo, IconChevronDown,
+  IconArrowLeft, IconPill, IconMessage2, IconPrinter,
+  IconCheck, IconUser, IconPhone, IconVideo,
 } from '@tabler/icons-react'
 
 const sb = createBrowserClient(
@@ -27,190 +30,24 @@ type Appt = {
   hw_doctors: { id: string } | null
 }
 
-type RxItem = { id?: string; drug_name: string; dosage: string; frequency: string; duration: string; instructions: string; quantity: string }
-type DrugOption = { id: string; drug_name: string; strength: string | null; dosage: string | null; frequency: string | null; duration: string | null; instructions: string | null; unit: string | null; price: number | null }
-
-// ── Mode 2 decoder ──────────────────────────────────────────────────────────
-type DecodedRx = { dosage: string; frequency: string; instructions: string }
-
-function timeSched(n: number, bedtime = false): string {
-  if (bedtime) return 'ก่อนนอน'
-  return (['', 'เช้า', 'เช้า-เย็น', 'เช้า-กลางวัน-เย็น', 'เช้า-กลางวัน-เย็น-ก่อนนอน'] as const)[n] ?? `${n} ครั้ง/วัน`
-}
-function decodeMode2(raw: string): DecodedRx | null {
-  const code = raw.trim()
-  if (!code) return null
-  const lc = code.toLowerCase()
-
-  if (lc === 'troche') return { dosage: '1 เม็ด', frequency: 'ทุก 6 ชม.', instructions: 'อม เวลามีอาการเจ็บคอ' }
-  if (lc === 'drp') return { dosage: '', frequency: '', instructions: 'จิบเวลาไอ' }
-
-  const edeq = lc.match(/^edeq(\d+)$/)
-  if (edeq) return { dosage: '1-2 หยด', frequency: `ทุก ${edeq[1]} ชั่วโมง`, instructions: 'หยอดตาข้างที่เป็น' }
-
-  const ed = lc.match(/^ed([rblq]?)(\d+)(hs|h)?$/)
-  if (ed) {
-    const sides: Record<string, string> = { r: 'ขวา', l: 'ซ้าย', b: 'ทั้ง 2 ข้าง', q: 'ข้างที่เป็น', '': '' }
-    const n = parseInt(ed[2]), hs = !!ed[3]
-    return { dosage: '1-2 หยด', frequency: `วันละ ${n} ครั้ง`, instructions: `หยอดตา${sides[ed[1]] ?? ''} ${hs ? 'ก่อนนอน' : timeSched(n)}`.trim() }
-  }
-  const ea = lc.match(/^ea([rbl]?)(\d+)$/)
-  if (ea) {
-    const sides: Record<string, string> = { r: 'ขวา', l: 'ซ้าย', b: 'ทั้ง 2 ข้าง', '': 'ข้างที่เป็น' }
-    const n = parseInt(ea[2])
-    return { dosage: '1-2 หยด', frequency: `วันละ ${n} ครั้ง`, instructions: `หยอดหู${sides[ea[1]] ?? 'ข้างที่เป็น'} ${timeSched(n)}`.trim() }
-  }
-  const ep = lc.match(/^ep([rbl]?)(\d+)$/)
-  if (ep) {
-    const sides: Record<string, string> = { r: 'ขวา', l: 'ซ้าย', b: 'ทั้ง 2 ข้าง', '': 'ข้างที่เป็น' }
-    const n = parseInt(ep[2])
-    return { dosage: '', frequency: `วันละ ${n} ครั้ง`, instructions: `ป้ายตา${sides[ep[1]] ?? 'ข้างที่เป็น'} ${timeSched(n)}`.trim() }
-  }
-  const apm = lc.match(/^apm(\d+)$/)
-  if (apm) return { dosage: '', frequency: `วันละ ${apm[1]} ครั้ง`, instructions: `ป้ายแผลในปาก ${timeSched(parseInt(apm[1]))}` }
-  const ap = lc.match(/^ap(\d+)$/)
-  if (ap) return { dosage: '', frequency: `วันละ ${ap[1]} ครั้ง`, instructions: `ทาบางๆ เฉพาะที่ ${timeSched(parseInt(ap[1]))}` }
-  const ns = lc.match(/^ns(\d)(\d+)$/)
-  if (ns) return { dosage: '', frequency: `วันละ ${ns[2]} เวลา`, instructions: `พ่นจมูก ${ns[1] === '1' ? '1 ข้าง' : '2 ข้าง'} ${timeSched(parseInt(ns[2]))}` }
-  const mdi = lc.match(/^mdi(\d+)x(\d+)$/)
-  if (mdi) return { dosage: `${mdi[1]} ที`, frequency: `วันละ ${mdi[2]} ครั้ง`, instructions: timeSched(parseInt(mdi[2])) }
-  if (lc.startsWith('rect')) return { dosage: '1 เม็ด', frequency: 'ตามแพทย์สั่ง', instructions: 'เหน็บทวาร' }
-  const vg = lc.match(/^(\d+)(\d+)\s*vgsp?$/)
-  if (vg) return { dosage: `${vg[1]} เม็ด`, frequency: `วันละ ${vg[2]} ครั้ง`, instructions: parseInt(vg[2]) === 1 ? 'สอดช่องคลอด ก่อนนอน' : `สอดช่องคลอด ${timeSched(parseInt(vg[2]))}` }
-  if (lc.startsWith('im')) return { dosage: '', frequency: '', instructions: `ฉีดเข้ากล้ามเนื้อ${lc.slice(2).trim() ? ' ' + lc.slice(2).trim() : ''}` }
-  if (lc.startsWith('iv')) return { dosage: '', frequency: '', instructions: `ฉีดเข้าเส้นเลือดดำ${lc.slice(2).trim() ? ' ' + lc.slice(2).trim() : ''}` }
-  if (lc.startsWith('sc')) return { dosage: '', frequency: '', instructions: `ฉีดเข้าใต้ผิวหนัง${lc.slice(2).trim() ? ' ' + lc.slice(2).trim() : ''}` }
-  if (lc.includes('prn') || lc.includes('prs')) {
-    const m = lc.match(/^([\d.]+)/); const q = m ? parseFloat(m[1]) : 1
-    return { dosage: `${q === 0.5 ? 'ครึ่ง' : String(q)} ช้อนชา`, frequency: 'เมื่อมีอาการ', instructions: '' }
-  }
-  // oral: [qty][times][timing][ad?][form]
-  const oral = lc.match(/^([\d.]+)\s*(\d+)\s*(hs|h|a|p)?\s*(ad)?\s*(hs|h|a|p)?\s*(t|s|j|z)?$/)
-  if (oral) {
-    const qty = parseFloat(oral[1]), times = parseInt(oral[2])
-    const timing = (oral[3] || oral[5])?.toLowerCase()
-    const ad = !!oral[4], form = oral[6]?.toLowerCase()
-    const qText = qty === 0.5 ? 'ครึ่ง' : qty === 1.5 ? '1 ครึ่ง' : String(qty)
-    const fText: Record<string, string> = { t: 'เม็ด', s: 'ช้อนชา', j: 'ช้อนโต๊ะ', z: 'ซีซี' }
-    const unit = fText[form ?? ''] ?? 'เม็ด'
-    const isBed = timing === 'h' || timing === 'hs'
-    const tText: Record<string, string> = { a: 'ก่อนอาหาร', p: 'หลังอาหาร', h: 'ก่อนนอน', hs: 'ก่อนนอน' }
-    const when = tText[timing ?? ''] ?? ''
-    const instParts = isBed ? ['ก่อนนอน'] : [when, ad ? 'วันเว้นวัน' : '', timeSched(times)].filter(Boolean)
-    return { dosage: `${qText} ${unit}`, frequency: `วันละ ${times} ครั้ง`, instructions: instParts.join(' ').trim() }
-  }
-  return null
-}
 type Vitals = {
   bp_systolic: number | null; bp_diastolic: number | null; pulse: number | null
   rr: number | null; spo2: number | null; temperature: number | null; dtx: number | null
   drug_allergy: string | null; cc: string | null
 }
 
-const EMPTY_ITEM = (): RxItem => ({ drug_name: '', dosage: '', frequency: '', duration: '', instructions: '', quantity: '' })
-
 const STATUS_LABEL: Record<string, string> = {
   pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'เสร็จสิ้น', cancelled: 'ยกเลิก',
+}
+const STATUS_CLS: Record<string, string> = {
+  pending: 'bg-[var(--hw-yellow-bg)] text-yellow-700', confirmed: 'bg-[var(--hw-mint-bg)] text-green-700',
+  completed: 'bg-[var(--hw-blue-bg)] text-blue-700', cancelled: 'bg-[var(--hw-red-bg)] text-red-700',
 }
 const GENDER: Record<string, string> = { male: 'ชาย', female: 'หญิง', other: 'อื่น' }
 
 function calcAge(dob: string | null) {
   if (!dob) return null
   return Math.floor((Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 3600 * 1000))
-}
-
-function Mode2Input({ onDecode }: { onDecode: (d: DecodedRx) => void }) {
-  const [code, setCode] = useState('')
-  const preview = code.trim() ? decodeMode2(code) : null
-
-  function apply() { if (preview) { onDecode(preview); setCode('') } }
-
-  return (
-    <div className="space-y-1">
-      <div className="relative">
-        <input
-          value={code}
-          onChange={e => {
-            const v = e.target.value
-            setCode(v)
-            const d = decodeMode2(v)
-            if (d) onDecode(d)
-          }}
-          onKeyDown={e => e.key === 'Enter' && apply()}
-          placeholder="Mode 2 (เช่น 11pt, 13pt, edb4...)"
-          className="w-full px-2.5 py-1.5 text-xs border border-dashed border-[var(--hw-green-dk)]/50 rounded-[8px] bg-[var(--hw-green-dk)]/5 focus:outline-none focus:border-[var(--hw-green-dk)] font-mono placeholder:font-sans placeholder:text-[var(--muted)]"
-        />
-        {code && (
-          <button type="button" onClick={() => setCode('')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-red-400 text-[10px]">✕</button>
-        )}
-      </div>
-      {preview && (
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-[var(--hw-green-dk)] px-0.5">
-          {preview.dosage && <span>{'ขนาด: '}{preview.dosage}</span>}
-          {preview.frequency && <span>{'ความถี่: '}{preview.frequency}</span>}
-          {preview.instructions && <span>{'วิธีใช้: '}{preview.instructions}</span>}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function DrugAutocomplete({ value, onChange, onSelect }: {
-  value: string
-  onChange: (v: string) => void
-  onSelect: (d: DrugOption) => void
-}) {
-  const [options, setOptions] = useState<DrugOption[]>([])
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (value.length < 1) { setOptions([]); return }
-    const t = setTimeout(() => {
-      sb.from('hw_drugs').select('id,drug_name,strength,dosage,frequency,duration,instructions,unit,price')
-        .ilike('drug_name', `%${value}%`).eq('is_active', true).limit(10)
-        .then(({ data }) => { setOptions((data as DrugOption[]) ?? []); setOpen(true) })
-    }, 200)
-    return () => clearTimeout(t)
-  }, [value])
-
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
-  }, [])
-
-  return (
-    <div ref={ref} className="relative flex-1 min-w-0">
-      <input
-        value={value}
-        onChange={e => { onChange(e.target.value); setOpen(true) }}
-        onFocus={() => { if (options.length > 0) setOpen(true) }}
-        placeholder="ชื่อยา * (พิมพ์เพื่อค้นหา)"
-        className="w-full px-2.5 py-1.5 text-sm border border-[var(--border)] rounded-[8px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]"
-      />
-      {open && options.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-[var(--card-bg)] border border-[var(--border)] rounded-[10px] shadow-lg overflow-hidden max-h-52 overflow-y-auto">
-          {options.map(d => (
-            <button key={d.id} type="button"
-              onMouseDown={e => { e.preventDefault(); onSelect(d); setOpen(false) }}
-              className="w-full text-left px-3 py-2 hover:bg-[var(--hw-green-dk)]/10 transition-colors border-b border-[var(--border)] last:border-0">
-              <div className="text-sm font-medium">{d.drug_name}{d.strength ? ` ${d.strength}` : ''}</div>
-              <div className="text-[11px] text-[var(--muted)] flex flex-wrap gap-x-2 mt-0.5">
-                {d.dosage && <span>{d.dosage}</span>}
-                {d.frequency && <span>{d.frequency}</span>}
-                {d.unit && <span>หน่วย: {d.unit}</span>}
-                {d.price != null && <span>฿{d.price}</span>}
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function ConsultationPage() {
@@ -233,7 +70,11 @@ export default function ConsultationPage() {
   // Rx
   const [diagnosis, setDiagnosis] = useState('')
   const [rxNotes, setRxNotes] = useState('')
-  const [rxItems, setRxItems] = useState<RxItem[]>([EMPTY_ITEM()])
+  const [rxItems, setItemsRaw] = useState<RxItem[]>([])
+  const [dirty, setDirty] = useState(false)
+  const [rxError, setRxError] = useState<string | null>(null)
+  const [askCancel, setAskCancel] = useState(false)
+  const setRxItems = (v: RxItem[]) => { setItemsRaw(v); setDirty(true) }
   const [savingRx, setSavingRx] = useState(false)
   const [rxSaved, setRxSaved] = useState(false)
   const [existingRxId, setExistingRxId] = useState<string | null>(null)
@@ -283,22 +124,24 @@ export default function ConsultationPage() {
   useEffect(() => {
     if (!doctorId || !apptId) return
     sb.from('hw_rx')
-      .select('id, diagnosis, notes, hw_rx_items(id, drug_name, dosage, frequency, duration, instructions, quantity, sort_order)')
+      .select('id, diagnosis, notes, hw_rx_items(icode, unit, drug_name, dosage, frequency, duration, instructions, quantity, sort_order)')
       .eq('appointment_id', apptId).eq('doctor_id', doctorId).maybeSingle()
       .then(({ data }) => {
         if (!data) return
         setExistingRxId(data.id)
         setDiagnosis(data.diagnosis ?? '')
         setRxNotes(data.notes ?? '')
-        const items = ((data as unknown as { hw_rx_items: (RxItem & { sort_order: number })[] }).hw_rx_items ?? [])
-          .sort((a, b) => a.sort_order - b.sort_order)
-          .map(i => ({ ...i, quantity: String(i.quantity ?? '') }))
-        if (items.length > 0) setRxItems(items)
+        type Row = { [K in keyof RxItem]?: string | null } & { quantity: number | null; sort_order: number }
+        const rows = (data as unknown as { hw_rx_items: Row[] }).hw_rx_items ?? []
+        setItemsRaw([...rows].sort((a, b) => a.sort_order - b.sort_order).map(i => newItem({
+          icode: i.icode ?? null, unit: i.unit ?? null, drug_name: i.drug_name ?? '', dosage: i.dosage ?? '', frequency: i.frequency ?? '',
+          duration: i.duration ?? '', instructions: i.instructions ?? '', quantity: i.quantity != null ? String(i.quantity) : '',
+        })))
       })
   }, [doctorId, apptId])
 
   async function startCall() {
-    if (!identityConfirmed) { setCallError('กรุณายืนยันตัวตนคนไข้ก่อนเริ่มวีดีโอคอล'); return }
+    if (!identityConfirmed) { setCallError('กรุณายืนยันตัวตนคนไข้ก่อนเริ่มวิดีโอคอล'); return }
     setStartingCall(true)
     setCallError(null)
     try {
@@ -332,67 +175,37 @@ export default function ConsultationPage() {
     setStartingCall(false)
   }
 
-  async function updateStatus(status: string) {
-    setUpdatingStatus(true)
-    await sb.from('hw_appointments').update({ status }).eq('id', apptId)
-
-    // Write treatment history entry when doctor marks as completed (only first time)
-    if (status === 'completed' && appt?.status !== 'completed' && appt?.hw_users?.id) {
-      const { data: doc } = await sb.from('hw_doctors').select('full_name').eq('id', doctorId ?? '').single()
-      await sb.from('hw_medical_history').insert({
-        user_id: appt.hw_users.id,
-        visit_date: appt.scheduled_at.slice(0, 10),
-        hospital: 'HappiWell Clinic',
-        doctor: doc?.full_name ?? null,
-        chief_complaint: appt.symptoms ?? null,
-        diagnosis: diagnosis || null,
-        status: 'approved',
-        source: 'clinic',
-      })
-    }
-
-    setAppt(prev => prev ? { ...prev, status } : prev)
-    setUpdatingStatus(false)
+  /** บันทึกใบสั่งยา — คืน false ถ้าไม่สำเร็จ (ข้อมูลเดิมในระบบยังอยู่ครบ) */
+  async function handleSaveRx(): Promise<boolean> {
+    setSavingRx(true); setRxError(null)
+    try {
+      setExistingRxId(await saveRx(sb, apptId, diagnosis, rxNotes, rxItems))
+      setDirty(false); setRxSaved(true)
+      setTimeout(() => setRxSaved(false), 2500)
+      return true
+    } catch (e) {
+      setRxError(`บันทึกไม่สำเร็จ: ${e instanceof Error ? e.message : 'ลองใหม่อีกครั้ง'}`)
+      return false
+    } finally { setSavingRx(false) }
   }
 
-  async function saveRx() {
-    if (!doctorId || !appt?.hw_users?.id) return
-    setSavingRx(true)
-    const validItems = rxItems.filter(i => i.drug_name.trim())
+  async function complete() {
+    // มีของที่ยังไม่บันทึก: บันทึกก่อนเสมอ ใบสั่งยาจะได้ไม่หาย
+    if (dirty && !(await handleSaveRx())) return
+    setUpdatingStatus(true)
+    const { error } = await sb.rpc('hw_complete_appointment', { p_appt: apptId })
+    setUpdatingStatus(false)
+    if (error) { setRxError(error.message); return }
+    router.push('/doctor/appointments')
+  }
 
-    if (existingRxId) {
-      await sb.from('hw_rx').update({ diagnosis, notes: rxNotes }).eq('id', existingRxId)
-      await sb.from('hw_rx_items').delete().eq('rx_id', existingRxId)
-      if (validItems.length > 0) {
-        await sb.from('hw_rx_items').insert(
-          validItems.map((i, idx) => ({
-            rx_id: existingRxId, drug_name: i.drug_name, dosage: i.dosage,
-            frequency: i.frequency, duration: i.duration, instructions: i.instructions,
-            quantity: i.quantity ? parseInt(i.quantity) : null,
-            sort_order: idx,
-          }))
-        )
-      }
-    } else {
-      const { data: rxData } = await sb.from('hw_rx').insert({
-        appointment_id: apptId, patient_id: appt.hw_users!.id,
-        doctor_id: doctorId, diagnosis, notes: rxNotes,
-      }).select('id').single()
-      if (rxData && validItems.length > 0) {
-        setExistingRxId(rxData.id)
-        await sb.from('hw_rx_items').insert(
-          validItems.map((i, idx) => ({
-            rx_id: rxData.id, drug_name: i.drug_name, dosage: i.dosage,
-            frequency: i.frequency, duration: i.duration, instructions: i.instructions,
-            quantity: i.quantity ? parseInt(i.quantity) : null,
-            sort_order: idx,
-          }))
-        )
-      }
-    }
-    setSavingRx(false)
-    setRxSaved(true)
-    setTimeout(() => setRxSaved(false), 2500)
+  async function cancelAppt() {
+    setUpdatingStatus(true)
+    const { data, error } = await sb.from('hw_appointments').update({ status: 'cancelled', cancelled_reason: 'แพทย์ยกเลิกนัด', updated_at: new Date().toISOString() })
+      .eq('id', apptId).in('status', ['pending', 'confirmed']).select('id')
+    setUpdatingStatus(false); setAskCancel(false)
+    if (error || !data?.length) { setRxError('ยกเลิกนัดไม่สำเร็จ ลองใหม่อีกครั้ง'); return }
+    setAppt(prev => prev ? { ...prev, status: 'cancelled' } : prev)
   }
 
   if (loading) return (
@@ -406,6 +219,8 @@ export default function ConsultationPage() {
   const patientName = patient?.full_name || patient?.first_name || '—'
   const age = calcAge(patient?.date_of_birth ?? null)
   const dt = new Date(appt.scheduled_at)
+  const active = appt.status === 'pending' || appt.status === 'confirmed'
+  const allergy = vitals?.drug_allergy || patient?.allergies || ''
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -417,16 +232,17 @@ export default function ConsultationPage() {
         <div className="flex-1 min-w-0">
           <div className="font-bold text-base truncate text-[var(--foreground)]">{patientName}</div>
           <div className="text-xs text-[var(--muted)]">
-            {dt.toLocaleDateString('th-TH', { dateStyle: 'medium' })} · {dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+            {thDate(dt)} · {thTime(dt)}
           </div>
         </div>
-        <div className="relative flex-shrink-0">
-          <select value={appt.status} disabled={updatingStatus}
-            onChange={e => updateStatus(e.target.value)}
-            className="text-xs pl-2 pr-6 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card-bg)] font-medium appearance-none cursor-pointer focus:outline-none">
-            {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <IconChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {active && (askCancel ? (
+            <>
+              <button onClick={() => setAskCancel(false)} className="h-9 px-3 rounded-full text-sm text-[var(--muted)]">{'ไม่ยกเลิก'}</button>
+              <button onClick={cancelAppt} disabled={updatingStatus} className="h-9 px-3.5 rounded-full text-sm font-semibold bg-red-600 !text-white disabled:opacity-50">{'ยืนยันยกเลิกนัด'}</button>
+            </>
+          ) : <button onClick={() => setAskCancel(true)} className="h-9 px-3 rounded-full text-sm text-[var(--muted)] hover:text-red-600">{'ยกเลิกนัด'}</button>)}
+          {!askCancel && <span className={`text-xs font-semibold px-3 py-1.5 rounded-full ${STATUS_CLS[appt.status] ?? ''}`}>{STATUS_LABEL[appt.status]}</span>}
         </div>
       </div>
 
@@ -447,24 +263,17 @@ export default function ConsultationPage() {
               </div>
             </div>
 
-            {[
-              { label: 'เบอร์โทร', value: patient?.phone },
-              { label: 'กรุ๊ปเลือด', value: patient?.blood_type },
-              { label: 'น้ำหนัก', value: patient?.weight ? `${patient.weight} กก.` : null },
-              { label: 'ส่วนสูง', value: patient?.height ? `${patient.height} ซม.` : null },
-            ].map(r => r.value ? (
-              <div key={r.label} className="flex items-start gap-2">
-                <span className="text-xs text-[var(--muted)] w-20 flex-shrink-0 pt-0.5">{r.label}</span>
-                <span className="text-xs font-medium text-[var(--foreground)]">{r.value}</span>
-              </div>
-            ) : null)}
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              {([
+                ['เบอร์โทร', patient?.phone],
+                ['กรุ๊ปเลือด', patient?.blood_type],
+                ['น้ำหนัก', patient?.weight ? `${patient.weight} กก.` : null],
+                ['ส่วนสูง', patient?.height ? `${patient.height} ซม.` : null],
+              ] as const).filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="contents"><dt className="text-[var(--muted)]">{k}</dt><dd className="font-medium text-right tabular-nums">{v}</dd></div>
+              ))}
+            </dl>
 
-            {(vitals?.drug_allergy || patient?.allergies) && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-[10px] p-3">
-                <div className="text-xs font-semibold text-red-400 mb-1">{'แพ้ยา'}</div>
-                <div className="text-xs text-[var(--foreground)]">{vitals?.drug_allergy || patient?.allergies}</div>
-              </div>
-            )}
             {appt.symptoms && (
               <div className="bg-[var(--background)] rounded-[10px] p-3">
                 <div className="text-xs font-semibold text-[var(--muted)] mb-1 uppercase tracking-wide">{'อาการ'}</div>
@@ -475,7 +284,7 @@ export default function ConsultationPage() {
             {/* Vitals */}
             {vitals && (
               <div className="border-t border-[var(--border)] pt-3 space-y-1.5">
-                <div className="text-[10px] font-bold text-[var(--muted)] uppercase tracking-widest mb-2">{'Vitals'}</div>
+                <div className="text-xs font-semibold text-[var(--muted)] mb-2">{'สัญญาณชีพ'}</div>
                 {[
                   vitals.bp_systolic && vitals.bp_diastolic ? { label: 'ความดัน', value: `${vitals.bp_systolic}/${vitals.bp_diastolic}`, unit: 'mmHg' } : null,
                   vitals.pulse   ? { label: 'ชีพจร',    value: vitals.pulse,       unit: 'bpm'   } : null,
@@ -491,7 +300,7 @@ export default function ConsultationPage() {
                 ))}
                 {vitals.cc && (
                   <div className="bg-[var(--background)] rounded-[10px] p-2.5 mt-2">
-                    <div className="text-[10px] font-bold text-[var(--muted)] uppercase tracking-widest mb-1">{'CC'}</div>
+                    <div className="text-xs font-semibold text-[var(--muted)] mb-1">{'อาการสำคัญ'}</div>
                     <div className="text-xs text-[var(--foreground)]">{vitals.cc}</div>
                   </div>
                 )}
@@ -505,7 +314,7 @@ export default function ConsultationPage() {
           {/* Mobile patient info strip */}
           <div className="lg:hidden px-4 py-2 bg-[var(--background)] border-b border-[var(--border)] text-xs text-[var(--muted)] flex gap-4">
             {patient?.phone && <span className="flex items-center gap-1"><IconPhone size={11} />{patient.phone}</span>}
-            {patient?.allergies && <span className="text-red-400 truncate">{'แพ้: '}{patient.allergies}</span>}
+            {allergy && <span className="text-red-600 font-semibold truncate">{`แพ้ยา: ${allergy}`}</span>}
           </div>
 
           {roomUrl ? (
@@ -520,8 +329,8 @@ export default function ConsultationPage() {
                 <IconVideo size={36} className="text-[var(--hw-green-dk)]" />
               </div>
               <div className="text-center">
-                <div className="font-semibold text-[var(--foreground)] mb-1">{'วีดีโอคอล'}</div>
-                <div className="text-sm text-[var(--muted)]">{'กดเริ่มเพื่อเปิดห้องวีดีโอกับคนไข้'}</div>
+                <div className="font-semibold text-[var(--foreground)] mb-1">{'วิดีโอคอล'}</div>
+                <div className="text-sm text-[var(--muted)]">{'กดเริ่มเพื่อเปิดห้องวิดีโอกับคนไข้'}</div>
               </div>
               <label className="flex items-start gap-3 max-w-sm text-sm cursor-pointer bg-[var(--card-bg)] border border-[var(--border)] rounded-xl p-3">
                 <input type="checkbox" checked={identityConfirmed}
@@ -533,17 +342,17 @@ export default function ConsultationPage() {
                 <div className="text-xs text-red-400 bg-red-500/10 px-4 py-2 rounded-[10px]">{callError}</div>
               )}
               <button onClick={startCall} disabled={startingCall || !identityConfirmed}
-                className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-                style={{ background: 'var(--hw-green-dk)' }}>
+                className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
+                style={{ background: 'var(--hw-primary)' }}>
                 <IconVideo size={18} />
-                {startingCall ? 'กำลังเปิดห้อง...' : roomExists ? 'กลับเข้าห้องวีดีโอ' : 'เริ่มวีดีโอคอล'}
+                {startingCall ? 'กำลังเปิดห้อง...' : roomExists ? 'กลับเข้าห้องวิดีโอ' : 'เริ่มวิดีโอคอล'}
               </button>
             </div>
           )}
         </div>
 
         {/* RIGHT: Rx form */}
-        <div className={`relative flex flex-col w-full lg:w-96 flex-shrink-0 border-l border-[var(--border)] ${side === 'chat' ? 'overflow-hidden' : 'overflow-y-auto'} bg-[var(--card-bg)] ${tab === 'video' ? 'hidden lg:flex' : 'flex'}`}>
+        <div className={`relative flex flex-col w-full lg:w-[440px] flex-shrink-0 border-l border-[var(--border)] ${side === 'chat' ? 'overflow-hidden' : 'overflow-y-auto'} bg-[var(--card-bg)] ${tab === 'video' ? 'hidden lg:flex' : 'flex'}`}>
           <div className="px-4 pt-3 pb-2 border-b border-[var(--border)] bg-[var(--card-bg)] sticky top-0 z-20">
             <div className="flex gap-1 mb-2" role="tablist">
               {([['rx', 'ใบสั่งยา', IconPill], ['chat', 'แชทกับคนไข้', IconMessage2]] as const).map(([k, label, Icon]) => (
@@ -553,13 +362,6 @@ export default function ConsultationPage() {
                 </button>
               ))}
             </div>
-            {side === 'rx' && <div className="flex items-center gap-2 mb-1">
-              <IconPill size={16} className="text-[var(--hw-green-dk)]" />
-              <span className="font-bold text-sm text-[var(--foreground)]">{'ใบสั่งยา'}</span>
-              {existingRxId && (
-                <span className="text-[10px] bg-emerald-500/15 text-emerald-500 px-2 py-0.5 rounded-full font-medium ml-auto">{'บันทึกแล้ว'}</span>
-              )}
-            </div>}
           </div>
           {side === 'chat' && user && (
             <div className="absolute inset-x-0 bottom-0 top-[52px] z-10 bg-[var(--card-bg)]">
@@ -567,108 +369,39 @@ export default function ConsultationPage() {
             </div>
           )}
 
-          <div className="p-4 space-y-4 flex-1">
-            <div>
-              <label className="block text-xs font-semibold text-[var(--muted)] mb-1.5 uppercase tracking-wide">{'วินิจฉัย'}</label>
-              <textarea value={diagnosis} onChange={e => setDiagnosis(e.target.value)}
-                rows={2} placeholder={'การวินิจฉัยโรค...'}
-                className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-[10px] bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
+          <div className="p-4 space-y-5 flex-1">
+            <div className={`rounded-[14px] px-3.5 py-2.5 text-sm ${allergy ? 'bg-[var(--hw-red-bg)] text-red-700 font-semibold' : 'bg-[var(--background)] text-[var(--muted)]'}`}>
+              {allergy ? `แพ้ยา: ${allergy}` : 'ไม่มีข้อมูลแพ้ยาในระบบ กรุณาถามคนไข้'}
             </div>
-
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wide">{'รายการยา'}</label>
-                <button onClick={() => setRxItems(prev => [...prev, EMPTY_ITEM()])}
-                  className="flex items-center gap-1 text-xs text-[var(--hw-green-dk)] font-medium">
-                  <IconPlus size={13} />{'เพิ่มยา'}
-                </button>
-              </div>
-              <div className="space-y-3">
-                {rxItems.map((item, idx) => (
-                  <div key={idx} className="bg-[var(--background)] rounded-[10px] p-3 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <DrugAutocomplete
-                        value={item.drug_name}
-                        onChange={name => setRxItems(prev => prev.map((x, i) => i === idx ? { ...x, drug_name: name } : x))}
-                        onSelect={drug => setRxItems(prev => prev.map((x, i) => i === idx ? {
-                          ...x,
-                          drug_name: drug.strength ? `${drug.drug_name} ${drug.strength}` : drug.drug_name,
-                          dosage: drug.dosage ?? x.dosage,
-                          frequency: drug.frequency ?? x.frequency,
-                          duration: drug.duration ?? x.duration,
-                          instructions: drug.instructions ?? x.instructions,
-                        } : x))}
-                      />
-                      {rxItems.length > 1 && (
-                        <button onClick={() => setRxItems(prev => prev.filter((_, i) => i !== idx))}
-                          className="text-[var(--muted)] hover:text-red-400 transition-colors flex-shrink-0">
-                          <IconTrash size={15} />
-                        </button>
-                      )}
-                    </div>
-                    <Mode2Input
-                      onDecode={d => setRxItems(prev => prev.map((x, i) => i === idx ? {
-                        ...x,
-                        dosage: d.dosage || x.dosage,
-                        frequency: d.frequency || x.frequency,
-                        instructions: d.instructions || x.instructions,
-                      } : x))}
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        { key: 'dosage', label: 'ขนาด' },
-                        { key: 'frequency', label: 'ความถี่' },
-                        { key: 'duration', label: 'จำนวนวัน' },
-                        { key: 'quantity', label: 'จำนวน' },
-                      ].map(f => (
-                        <input key={f.key}
-                          value={(item as Record<string, string>)[f.key]}
-                          onChange={e => setRxItems(prev => prev.map((x, i) => i === idx ? { ...x, [f.key]: e.target.value } : x))}
-                          placeholder={f.label}
-                          className="px-2.5 py-1.5 text-xs border border-[var(--border)] rounded-[8px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]" />
-                      ))}
-                    </div>
-                    <input
-                      value={item.instructions}
-                      onChange={e => setRxItems(prev => prev.map((x, i) => i === idx ? { ...x, instructions: e.target.value } : x))}
-                      placeholder="วิธีใช้ยา / คำแนะนำ"
-                      className="w-full px-2.5 py-1.5 text-xs border border-[var(--border)] rounded-[8px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]"
-                    />
-                  </div>
-                ))}
-              </div>
+              <label htmlFor="dx" className="block text-sm font-semibold mb-1.5">{'วินิจฉัย'}</label>
+              <textarea id="dx" value={diagnosis} onChange={e => { setDiagnosis(e.target.value); setDirty(true) }} rows={2}
+                className="w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
             </div>
-
+            <RxEditor items={rxItems} onChange={setRxItems} patientId={patient?.id ?? null} allergy={allergy} currentRxId={existingRxId} />
             <div>
-              <label className="block text-xs font-semibold text-[var(--muted)] mb-1.5 uppercase tracking-wide">{'หมายเหตุ'}</label>
-              <textarea value={rxNotes} onChange={e => setRxNotes(e.target.value)}
-                rows={2} placeholder={'หมายเหตุเพิ่มเติม...'}
-                className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-[10px] bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
+              <label htmlFor="rxnote" className="block text-sm font-semibold mb-1.5">{'หมายเหตุ'}</label>
+              <textarea id="rxnote" value={rxNotes} onChange={e => { setRxNotes(e.target.value); setDirty(true) }} rows={2}
+                className="w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
             </div>
           </div>
 
-          <div className="px-4 pb-4 flex-shrink-0 space-y-2">
-            <button onClick={saveRx} disabled={savingRx}
-              className="w-full py-3 rounded-full font-semibold text-white text-sm flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 transition-opacity"
-              style={{ background: 'var(--hw-green-dk)' }}>
-              {rxSaved ? <><IconCheck size={16} />{'บันทึกแล้ว'}</> : savingRx ? 'กำลังบันทึก...' : <><IconPill size={16} />{'บันทึกใบสั่งยา'}</>}
-            </button>
-            {existingRxId && (
-              <button
-                onClick={() => window.open(`/rx/${existingRxId}/print`, '_blank')}
-                className="w-full py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 border-2 border-gray-400 text-[var(--foreground)] hover:border-[var(--hw-green-dk)] hover:text-[var(--hw-green-dk)] transition-all">
-                {'🖨️ พิมพ์ใบสั่งยา'}
+          <div className="sticky bottom-0 z-10 px-4 py-3 border-t border-[var(--hw-field)] bg-[var(--card-bg)]">
+            {rxError && <p role="alert" className="text-sm text-red-700 bg-[var(--hw-red-bg)] rounded-[10px] px-3 py-2 mb-2">{rxError}</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={handleSaveRx} disabled={savingRx || !dirty || appt.status === 'cancelled'}
+                className="h-11 rounded-full font-semibold text-sm flex items-center justify-center gap-1.5 bg-[var(--hw-primary)] text-[var(--hw-on-primary)] disabled:opacity-45">
+                {savingRx ? 'กำลังบันทึก' : rxSaved || (existingRxId && !dirty) ? <><IconCheck size={16} />{'บันทึกแล้ว'}</> : 'บันทึกใบสั่งยา'}
               </button>
-            )}
-            <button
-              onClick={async () => {
-                await updateStatus('completed')
-                router.push('/doctor/appointments')
-              }}
-              disabled={updatingStatus}
-              className="w-full py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 border-2 border-[var(--hw-green-dk)] text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)] hover:text-white disabled:opacity-50 transition-all">
-              <IconCheck size={16} />{'เสร็จสิ้นการรักษา'}
-            </button>
+              <button onClick={() => window.open(`/rx/${existingRxId}/print`, '_blank')} disabled={!existingRxId || dirty}
+                className="h-11 rounded-full font-semibold text-sm flex items-center justify-center gap-1.5 border border-[var(--hw-field)] disabled:opacity-45">
+                <IconPrinter size={16} />{'พิมพ์ใบสั่งยา'}
+              </button>
+              <button onClick={complete} disabled={updatingStatus || savingRx || !active}
+                className="col-span-2 h-11 rounded-full font-semibold text-sm flex items-center justify-center gap-1.5 border-2 border-[var(--hw-green-dk)] text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/10 disabled:opacity-45">
+                <IconCheck size={16} />{appt.status === 'completed' ? 'ตรวจเสร็จแล้ว' : dirty ? 'บันทึกและจบการตรวจ' : 'จบการตรวจ'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -676,7 +409,7 @@ export default function ConsultationPage() {
       {/* Mobile bottom tabs */}
       <div className="lg:hidden flex border-t border-[var(--border)] bg-[var(--card-bg)] flex-shrink-0">
         {[
-          { key: 'video' as const, label: 'วีดีโอคอล', Icon: IconVideo },
+          { key: 'video' as const, label: 'วิดีโอคอล', Icon: IconVideo },
           { key: 'rx'    as const, label: 'ใบสั่งยา',  Icon: IconPill },
         ].map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}

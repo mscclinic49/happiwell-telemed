@@ -167,9 +167,9 @@ export default function BookPage() {
                     <span className={`text-xs ${selected ? 'opacity-80' : 'text-[var(--muted)]'}`}>
                       {d.date === bkkDate(now) ? 'วันนี้' : DAY_SHORT[dow]}
                     </span>
-                    <span className="font-display text-xl font-semibold leading-tight">{Number(d.date.slice(8))}</span>
-                    <span className={`text-[11px] ${selected ? 'opacity-80' : 'text-[var(--muted)]'}`}>
-                      {d.open ? dateLabel(d.date).split(' ')[2] : 'ไม่ว่าง'}
+                    <span className="font-display text-xl font-semibold leading-tight">{`${Number(d.date.slice(8))}/${Number(d.date.slice(5, 7))}`}</span>
+                    <span className={`text-xs ${selected ? 'opacity-80' : 'text-[var(--muted)]'}`}>
+                      {d.open ? 'ว่าง' : 'ไม่ว่าง'}
                     </span>
                   </button>
                 )

@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState, useCallback } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
@@ -91,7 +91,7 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
       <aside className="hidden md:flex flex-col w-56 flex-shrink-0 bg-[var(--card-bg)] border-r border-[var(--border)]">
         <div className="px-5 py-5 border-b border-[var(--border)]">
           <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)] mb-0.5">{'HappiWell'}</div>
-          <div className="text-[11px] text-[var(--muted)]">{'พอร์ทัลแพทย์'}</div>
+          <div className="text-xs text-[var(--muted)]">{'พอร์ทัลแพทย์'}</div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navLinks()}
@@ -100,15 +100,8 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
           <div className="text-xs font-semibold text-[var(--foreground)] mb-2 truncate">{doctorName}</div>
           <Link href="/doctor/appointments"
             className="flex items-center gap-2 text-xs text-[var(--muted)] hover:text-[var(--hw-green-dk)] transition-colors mb-2">
-            <span className="relative">
-              <IconBell size={15} />
-              {queueCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center animate-pulse">
-                  {queueCount > 9 ? '9+' : queueCount}
-                </span>
-              )}
-            </span>
-            {'คิวนัดหมาย'}{queueCount > 0 && <span className="ml-auto text-[10px] bg-red-500 text-white px-1.5 py-0.5 rounded-full">{queueCount}</span>}
+            <IconBell size={15} />
+            {'คิวนัดหมาย'}{queueCount > 0 && <span className="ml-auto text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full">{queueCount}</span>}
           </Link>
           <button onClick={signOut} className="flex items-center gap-2 text-xs text-[var(--muted)] hover:text-red-500 transition-colors">
             <IconLogout size={15} />{'ออกจากระบบ'}
@@ -146,7 +139,7 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
               <div>
                 <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)]">{'HappiWell'}</div>
-                <div className="text-[11px] text-[var(--muted)]">{'พอร์ทัลแพทย์'}</div>
+                <div className="text-xs text-[var(--muted)]">{'พอร์ทัลแพทย์'}</div>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-[var(--muted)]">
                 <IconX size={18} />

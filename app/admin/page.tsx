@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thTime } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import Link from 'next/link'
@@ -85,7 +86,7 @@ export default function AdminDashboard() {
   const s = stats!
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <h1 className="text-xl font-bold mb-1">{'ภาพรวม'}</h1>
       <p className="text-sm text-[var(--muted)] mb-6">
         {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -119,7 +120,7 @@ export default function AdminDashboard() {
       <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-sm">{'นัดหมายวันนี้'}</h2>
-          <Link href="/admin/appointments" className="text-xs text-[var(--hw-green)] font-medium flex items-center gap-0.5">
+          <Link href="/admin/appointments" className="text-xs text-[var(--hw-green-dk)] font-medium flex items-center gap-0.5">
             {'ดูทั้งหมด'}<IconChevronRight size={13} />
           </Link>
         </div>
@@ -136,14 +137,14 @@ export default function AdminDashboard() {
               const name = a.hw_users?.full_name || a.hw_users?.first_name || '—'
               return (
                 <div key={a.id} className="flex items-center gap-3 py-2 border-b border-[var(--border)] last:border-0">
-                  <div className="text-xs font-mono text-[var(--muted)] w-12 flex-shrink-0">
-                    {dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                  <div className="text-xs tabular-nums text-[var(--muted)] w-12 flex-shrink-0">
+                    {thTime(dt)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">{name}</div>
                     <div className="text-xs text-[var(--muted)] truncate">{a.hw_doctors?.full_name ?? '—'}</div>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${STATUS_COLOR[a.status] ?? 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${STATUS_COLOR[a.status] ?? 'bg-gray-100 text-gray-600'}`}>
                     {STATUS_LABEL[a.status] ?? a.status}
                   </span>
                 </div>

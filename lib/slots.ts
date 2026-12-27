@@ -21,7 +21,6 @@ export type Slot = { time: string; iso: string; booked: boolean; past: boolean }
 
 export const DAY_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
 export const DAY_LONG = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์']
-export const MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
 const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 const toHHMM = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
@@ -50,13 +49,13 @@ export function slotIso(date: string, hhmm: string): string {
   return new Date(`${date}T${hhmm}:00+07:00`).toISOString()
 }
 
-/** ป้ายวันที่ภาษาไทย เช่น "พฤ. 19 พ.ย." */
+/** ป้ายวันที่ภาษาไทย เช่น "พฤ. 19/11/69" */
 export function dateLabel(date: string, long = false): string {
-  const [, m, d] = date.split('-').map(Number)
+  const [y, m, d] = date.split('-').map(Number)
   const dow = dayOfWeek(date)
   return long
-    ? `วัน${DAY_LONG[dow]}ที่ ${d} ${MONTH_SHORT[m - 1]} ${Number(date.slice(0, 4)) + 543}`
-    : `${DAY_SHORT[dow]} ${d} ${MONTH_SHORT[m - 1]}`
+    ? `วัน${DAY_LONG[dow]}ที่ ${d}/${m}/${(y + 543) % 100}`
+    : `${DAY_SHORT[dow]} ${d}/${m}/${(y + 543) % 100}`
 }
 
 function scheduleFor(date: string, schedules: ScheduleRow[]) {

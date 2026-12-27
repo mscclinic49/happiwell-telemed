@@ -83,7 +83,7 @@ export function ConsultChat({ appointmentId, me, closed = false, dark = false }:
                 mine ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : dark ? 'bg-white/10' : 'bg-[var(--card-elevated)] border border-[var(--border)]'
               }`}>
                 {m.content}
-                <div className={`text-[10px] mt-0.5 ${mine ? 'opacity-70' : sub}`}>{bkkTime(m.created_at)}</div>
+                <div className={`text-xs mt-0.5 ${mine ? 'opacity-70' : sub}`}>{bkkTime(m.created_at)}</div>
               </div>
             </div>
           )

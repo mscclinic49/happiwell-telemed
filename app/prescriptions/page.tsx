@@ -1,5 +1,7 @@
-﻿'use client'
+'use client'
 
+import { thDate } from '@/lib/date'
+import { unitTh, usageLine } from '@/lib/rx'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import {
@@ -17,6 +19,12 @@ type Prescription = {
   hw_doctors: { full_name: string } | null
 }
 
+type Rx = {
+  id: string; created_at: string; diagnosis: string | null
+  hw_doctors: { full_name: string } | null
+  hw_rx_items: { id: string; unit: string | null; drug_name: string; dosage: string | null; frequency: string | null; duration: string | null; instructions: string | null; quantity: number | null; sort_order: number }[]
+}
+
 export default function PrescriptionsPage() {
   const { user } = useAuth()
   const supabase = createBrowserClient(
@@ -26,17 +34,22 @@ export default function PrescriptionsPage() {
 
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([])
   const [loading, setLoading] = useState(true)
+  const [rxs, setRxs] = useState<Rx[]>([])
   const [downloading, setDownloading] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user) return
-    supabase
-      .from('hw_prescriptions')
+    Promise.all([
+      supabase.from('hw_rx')
+        .select('id, created_at, diagnosis, hw_doctors(full_name), hw_rx_items(id, unit, drug_name, dosage, frequency, duration, instructions, quantity, sort_order)')
+        .eq('patient_id', user.id).order('created_at', { ascending: false }).limit(20),
+      supabase.from('hw_prescriptions')
       .select('id, appointment_id, storage_path, notes, issued_at, valid_until, hw_doctors(full_name)')
       .eq('user_id', user.id)
-      .order('issued_at', { ascending: false })
-      .then(({ data }) => {
-        setPrescriptions((data as unknown as Prescription[]) || [])
+      .order('issued_at', { ascending: false }).limit(20),
+    ]).then(([rx, files]) => {
+        setRxs(((rx.data as unknown as Rx[]) || []).filter(r => r.hw_rx_items.length > 0))
+        setPrescriptions((files.data as unknown as Prescription[]) || [])
         setLoading(false)
       })
   }, [user])
@@ -71,7 +84,7 @@ export default function PrescriptionsPage() {
         </div>
       )}
 
-      {!loading && prescriptions.length === 0 && (
+      {!loading && prescriptions.length === 0 && rxs.length === 0 && (
         <div className="text-center py-20 text-[var(--muted)]">
           <IconPill size={44} className="mx-auto mb-3 opacity-25" />
           <p className="text-sm font-medium">{'ยังไม่มีใบสั่งยา'}</p>
@@ -80,6 +93,30 @@ export default function PrescriptionsPage() {
       )}
 
       <div className="space-y-3">
+        {rxs.map(r => (
+          <article key={r.id} className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] overflow-hidden">
+            <header className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border)]">
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold truncate">{r.hw_doctors?.full_name ?? 'แพทย์'}</div>
+                <div className="text-xs text-[var(--muted)]">{[thDate(r.created_at), r.diagnosis].filter(Boolean).join(' · ')}</div>
+              </div>
+              <a href={`/rx/${r.id}/print`} target="_blank" className="h-9 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-[var(--hw-field)] flex-shrink-0">
+                <IconDownload size={14} />{'PDF'}
+              </a>
+            </header>
+            <ol className="divide-y divide-[var(--border)]">
+              {[...r.hw_rx_items].sort((a, b) => a.sort_order - b.sort_order).map(i => (
+                <li key={i.id} className="px-4 py-2.5">
+                  <div className="flex items-baseline gap-3">
+                    <span className="flex-1 min-w-0 text-sm font-semibold">{i.drug_name.toUpperCase()}</span>
+                    {i.quantity != null && <span className="text-sm tabular-nums flex-shrink-0">{`${i.quantity} ${unitTh(i.unit)}`.trim()}</span>}
+                  </div>
+                  <div className="text-sm text-[var(--muted)]">{[usageLine(i), i.duration ? `${i.duration} วัน` : ''].filter(Boolean).join(' · ')}</div>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
         {prescriptions.map(rx => {
           const expired = isExpired(rx.valid_until)
           return (
@@ -99,7 +136,7 @@ export default function PrescriptionsPage() {
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--muted)]">
                     <span className="flex items-center gap-1">
                       <IconCalendar size={11} />
-                      {'ออกเมื่อ '}{new Date(rx.issued_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                      {'ออกเมื่อ '}{thDate(rx.issued_at)}
                     </span>
                     {rx.valid_until && (
                       <>
@@ -107,7 +144,7 @@ export default function PrescriptionsPage() {
                         <span className={expired ? 'text-red-500 font-medium' : ''}>
                           {expired
                             ? 'หมดอายุแล้ว'
-                            : 'ใช้ได้ถึง ' + new Date(rx.valid_until).toLocaleDateString('th-TH', { dateStyle: 'short' })}
+                            : 'ใช้ได้ถึง ' + thDate(rx.valid_until)}
                         </span>
                       </>
                     )}

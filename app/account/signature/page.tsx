@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useRef, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
@@ -167,8 +167,8 @@ export default function SignaturePage() {
           <button
             onClick={saveSignature}
             disabled={saving || isEmpty}
-            className="mt-4 w-full py-3 rounded-full font-semibold text-white disabled:opacity-40 hover:opacity-90 transition-opacity"
-            style={{ background: 'var(--hw-green)' }}
+            className="mt-4 w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity"
+            style={{ background: 'var(--hw-primary)' }}
           >
             {saving ? 'กำลังบันทึก...' : 'บันทึกลายเซ็น'}
           </button>

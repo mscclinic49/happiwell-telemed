@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import { thDate } from '@/lib/date'
 import { useEffect, useState, useMemo } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
@@ -23,7 +24,7 @@ type LabResult = {
 }
 
 const STATUS_MAP = {
-  normal:   { label: 'ปกติ ✓',  color: 'text-[var(--hw-green)]', bg: 'bg-[var(--hw-mint-bg)]', dot: 'bg-[var(--hw-green)]'  },
+  normal:   { label: 'ปกติ ✓',  color: 'text-[var(--hw-green-dk)]', bg: 'bg-[var(--hw-mint-bg)]', dot: 'bg-[var(--hw-green)]'  },
   warning:  { label: 'ระวัง ↑', color: 'text-yellow-600',        bg: 'bg-yellow-100',           dot: 'bg-yellow-500'         },
   critical: { label: 'สูง ↑',   color: 'text-red-600',           bg: 'bg-red-100',              dot: 'bg-red-500'            },
 }
@@ -120,7 +121,7 @@ export default function LabResultsPage() {
     const diff = latest.value - prev.value
     if (Math.abs(diff) < 0.1) return { Icon: IconMinus, color: 'text-[var(--muted)]', text: '' }
     if (diff > 0) return { Icon: IconTrendingUp, color: 'text-red-500', text: '+' + diff.toFixed(1) }
-    return { Icon: IconTrendingDown, color: 'text-[var(--hw-green)]', text: diff.toFixed(1) }
+    return { Icon: IconTrendingDown, color: 'text-[var(--hw-green-dk)]', text: diff.toFixed(1) }
   }
 
   if (loading) return (
@@ -167,7 +168,7 @@ export default function LabResultsPage() {
                 <div className="px-4 py-3 bg-[var(--background)] border-b border-[var(--border)]">
                   <p className="font-semibold text-sm">{'ผลตรวจล่าสุด'}</p>
                   <p className="text-xs text-[var(--muted)] mt-0.5">
-                    {new Date(latestDate).toLocaleDateString('th-TH', { dateStyle: 'long' })}
+                    {thDate(latestDate)}
                     {grouped[latestDate]?.[0]?.hospital ? ' · ' + grouped[latestDate][0].hospital : ''}
                   </p>
                 </div>
@@ -272,7 +273,7 @@ export default function LabResultsPage() {
                       onClick={() => setExpandedDates(p => ({...p, [date]: !p[date]}))}>
                       <div className={"w-2.5 h-2.5 rounded-full flex-shrink-0 " + (abnormal > 0 ? 'bg-red-400' : 'bg-[var(--hw-green)]')}/>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium">{new Date(date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}</p>
+                        <p className="text-sm font-medium">{thDate(date)}</p>
                         <p className="text-xs text-[var(--muted)] mt-0.5">
                           {items[0]?.hospital || 'ไม่ระบุสถานที่'}{' · '}{items.length}{' รายการ'}
                           {abnormal > 0 && <span className="text-red-400 ml-1">{'· '}{abnormal}{' ค่าผิดปกติ'}</span>}

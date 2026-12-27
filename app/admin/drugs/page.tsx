@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -105,7 +105,7 @@ function DrugForm({
           {'ยกเลิก'}
         </button>
         <button type="submit" disabled={saving}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--hw-green-dk)] text-white text-sm font-medium hover:opacity-90 disabled:opacity-60 transition-opacity">
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm font-medium hover:opacity-90 disabled:opacity-60 transition-opacity">
           {saving ? <IconLoader2 size={15} className="animate-spin" /> : <IconCheck size={15} />}
           {'บันทึก'}
         </button>
@@ -173,7 +173,7 @@ export default function AdminDrugsPage() {
 
   if (isAdmin === null || (isAdmin && loading)) {
     return (
-      <div className="max-w-3xl mx-auto px-5 py-10 space-y-2">
+      <div className="max-w-5xl mx-auto px-5 py-10 space-y-2">
         {[1, 2, 3].map(i => <div key={i} className="h-16 rounded-2xl bg-[var(--card-bg)] border border-[var(--border)] animate-pulse" />)}
       </div>
     )
@@ -181,7 +181,7 @@ export default function AdminDrugsPage() {
   if (!isAdmin) return null
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-6 pb-8">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <IconPill size={20} className="text-[var(--hw-green-dk)]" />
@@ -190,7 +190,7 @@ export default function AdminDrugsPage() {
         </div>
         <button
           onClick={() => { setAdding(true); setEditId(null) }}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--hw-green-dk)] text-white text-sm font-medium hover:opacity-90 transition-opacity">
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm font-medium hover:opacity-90 transition-opacity">
           <IconPlus size={15} />{'เพิ่มยา'}
         </button>
       </div>
@@ -237,15 +237,15 @@ export default function AdminDrugsPage() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-sm">{drug.drug_name}</span>
+                      <span className="font-semibold text-sm">{drug.drug_name.toUpperCase()}</span>
                       {drug.strength && <span className="text-xs text-[var(--muted)]">{drug.strength}</span>}
                       {drug.category && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--hw-green-dk)]/10 text-[var(--hw-green-dk)] font-medium">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--hw-green-dk)]/10 text-[var(--hw-green-dk)] font-medium">
                           {drug.category}
                         </span>
                       )}
                       {!drug.is_active && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 font-medium">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 font-medium">
                           {'ปิดใช้งาน'}
                         </span>
                       )}

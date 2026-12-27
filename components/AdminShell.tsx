@@ -1,5 +1,6 @@
 'use client'
 
+import { thDateTime } from '@/lib/date'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -172,8 +173,8 @@ function BellDropdown({
                 <div className="text-xs text-[var(--muted)] truncate">
                   <span className="text-orange-500 font-medium">{NOTIF_LABEL[n.type]}</span>{' · '}{n.detail}
                 </div>
-                <div className="text-[10px] text-[var(--muted)] mt-0.5">
-                  {new Date(n.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}
+                <div className="text-xs text-[var(--muted)] mt-0.5">
+                  {thDateTime(n.createdAt)}
                 </div>
               </div>
               <IconChevronRight size={13} className="text-[var(--muted)] mt-1 flex-shrink-0" />
@@ -232,7 +233,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         className="relative p-2.5 rounded-[10px] text-[var(--muted)] hover:text-[var(--hw-green)] hover:bg-[var(--hw-mint-bg)] transition-colors flex items-center justify-center">
         <IconBell size={24} />
         {pendingCount > 0 && (
-          <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+          <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
             {pendingCount > 9 ? '9+' : pendingCount}
           </span>
         )}
@@ -257,16 +258,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         return (
           <Link key={href} href={href} onClick={onClick}
             className={`font-display flex items-center gap-3 px-4 py-3 rounded-[10px] text-sm font-medium transition-colors
-              ${active ? 'bg-[var(--hw-mint-bg)] text-[var(--hw-green)]' : 'text-[var(--muted)] hover:bg-[var(--hw-mint-bg)] hover:text-[var(--foreground)]'}`}>
+              ${active ? 'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' : 'text-[var(--muted)] hover:bg-[var(--hw-mint-bg)] hover:text-[var(--foreground)]'}`}>
             <Icon size={19} />
             {label}
             {href === '/admin/patients' && pendingCount > 0 && (
-              <span className="ml-auto text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none">
+              <span className="ml-auto text-xs bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none">
                 {pendingCount}
               </span>
             )}
             {href === '/admin/chat' && unreadChat > 0 && (
-              <span className="ml-auto text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none animate-pulse">
+              <span className="ml-auto text-xs bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none animate-pulse">
                 {unreadChat}
               </span>
             )}
@@ -281,8 +282,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       {/* Desktop sidebar */}
       <aside className="hidden md:flex flex-col w-56 flex-shrink-0 bg-[var(--card-bg)] border-r border-[var(--border)]">
         <div className="px-5 py-5 border-b border-[var(--border)]">
-          <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green)] mb-0.5">{'HappiWell'}</div>
-          <div className="text-[11px] text-[var(--muted)]">{'แผงควบคุมแอดมิน'}</div>
+          <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)] mb-0.5">{'HappiWell'}</div>
+          <div className="text-xs text-[var(--muted)]">{'แผงควบคุมแอดมิน'}</div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navLinks()}
@@ -314,8 +315,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <aside className="md:hidden fixed left-0 top-0 bottom-0 z-50 w-64 bg-[var(--card-bg)] border-r border-[var(--border)] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
               <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green)]">{'HappiWell'}</div>
-                <div className="text-[11px] text-[var(--muted)]">{'แผงควบคุมแอดมิน'}</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)]">{'HappiWell'}</div>
+                <div className="text-xs text-[var(--muted)]">{'แผงควบคุมแอดมิน'}</div>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-[var(--muted)]"><IconX size={18} /></button>
             </div>
