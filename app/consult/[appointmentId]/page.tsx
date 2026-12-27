@@ -11,7 +11,8 @@ import {
 } from '@tabler/icons-react'
 import { useAuth } from '@/lib/auth-context'
 import { supabase } from '@/lib/supabase'
-import { bkkTime, bkkDate, dateLabel } from '@/lib/slots'
+import { bkkDate, when } from '@/lib/slots'
+import { useT } from '@/lib/lang'
 import { ConsultChat } from '@/components/ConsultChat'
 
 type Role = 'patient' | 'doctor' | null
@@ -161,6 +162,7 @@ function PreCallShell({ back, children }: { back: { href: string; label: string 
 }
 
 function DoctorStrip({ info }: { info: ApptInfo | null }) {
+  const { lang } = useT()
   if (!info?.doctor) return null
   const date = bkkDate(new Date(info.scheduled_at))
   return (
@@ -172,7 +174,7 @@ function DoctorStrip({ info }: { info: ApptInfo | null }) {
       <div className="min-w-0 flex-1">
         <div className="font-semibold truncate">{info.doctor.full_name}</div>
         <div className="text-sm text-[var(--muted)]">
-          {`${date === bkkDate() ? 'วันนี้' : dateLabel(date)} เวลา ${bkkTime(info.scheduled_at)} น.`}
+          {when(date, info.scheduled_at, lang)}
         </div>
       </div>
     </div>
@@ -180,6 +182,7 @@ function DoctorStrip({ info }: { info: ApptInfo | null }) {
 }
 
 export default function ConsultPage() {
+  const { t } = useT()
   const params = useParams()
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
@@ -339,7 +342,7 @@ export default function ConsultPage() {
 
   const back = role === 'doctor'
     ? { href: `/doctor/appointments/${appointmentId}`, label: 'กลับไปหน้านัดหมาย' }
-    : { href: '/', label: 'หน้าหลัก' }
+    : { href: '/', label: t('หน้าหลัก', 'Home') }
   const isInCall = status === 'in-call' || status === 'joining'
 
   if (authLoading || status === 'loading') {
@@ -380,13 +383,13 @@ export default function ConsultPage() {
       {/* Patient: prepare + consent */}
       {status === 'consent' && (
         <PreCallShell back={back}>
-          <h1 className="font-display text-2xl font-semibold mb-4">{'เตรียมเข้าห้องปรึกษา'}</h1>
+          <h1 className="font-display text-2xl font-semibold mb-4">{t('เตรียมเข้าห้องปรึกษา', 'Get ready to join')}</h1>
           <DoctorStrip info={info} />
           <ul className="space-y-3 mb-5">
             {[
-              { Icon: IconVideo, text: 'เปิดกล้องได้ และหันหน้าเข้าหาแสง' },
-              { Icon: IconMicrophone, text: 'อยู่ในที่เงียบ เป็นส่วนตัว' },
-              { Icon: IconWifi, text: 'อินเทอร์เน็ตเสถียร (แนะนำ Wi-Fi)' },
+              { Icon: IconVideo, text: t('เปิดกล้องได้ และหันหน้าเข้าหาแสง', 'Camera on, facing the light') },
+              { Icon: IconMicrophone, text: t('อยู่ในที่เงียบ เป็นส่วนตัว', 'A quiet, private place') },
+              { Icon: IconWifi, text: t('อินเทอร์เน็ตเสถียร (แนะนำ Wi-Fi)', 'Stable internet (Wi-Fi recommended)') },
             ].map(({ Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-sm">
                 <span className="w-9 h-9 rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] flex items-center justify-center flex-shrink-0"><Icon size={18} /></span>
@@ -396,11 +399,11 @@ export default function ConsultPage() {
           </ul>
           <div className="flex gap-3 rounded-[14px] bg-[var(--hw-peach-bg)] p-4 mb-6 text-sm">
             <IconLock size={18} className="text-[var(--hw-orange)] flex-shrink-0 mt-0.5" />
-            <p>{'การปรึกษาอาจถูกบันทึกเป็นเวชระเบียน และเก็บรักษาตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) การกดเข้าห้องถือว่าคุณยินยอม'}</p>
+            <p>{t('การปรึกษาอาจถูกบันทึกเป็นเวชระเบียน และเก็บรักษาตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) การกดเข้าห้องถือว่าคุณยินยอม', 'This consultation may be recorded in your medical record and is protected under the Thai PDPA. By joining, you agree to this.')}</p>
           </div>
           <button onClick={() => createAndJoinRoom()}
             className="w-full flex items-center justify-center gap-2 text-[var(--hw-on-primary)] py-3.5 rounded-full font-semibold bg-[var(--hw-primary)] hover:opacity-90">
-            <IconVideo size={18} />{'ยินยอมและเข้าห้องปรึกษา'}
+            <IconVideo size={18} />{t('ยินยอมและเข้าห้องปรึกษา', 'Agree and join')}
           </button>
         </PreCallShell>
       )}
@@ -415,8 +418,8 @@ export default function ConsultPage() {
                 <IconVideo size={38} />
               </span>
             </div>
-            <h1 className="font-display text-2xl font-semibold mb-2">{'รอแพทย์เปิดห้อง'}</h1>
-            <p className="text-sm text-[var(--muted)] mb-6">{'เปิดหน้านี้ค้างไว้ได้เลย เมื่อแพทย์พร้อม ระบบจะพาเข้าห้องให้อัตโนมัติ'}</p>
+            <h1 className="font-display text-2xl font-semibold mb-2">{t('รอแพทย์เปิดห้อง', 'Waiting for the doctor')}</h1>
+            <p className="text-sm text-[var(--muted)] mb-6">{t('เปิดหน้านี้ค้างไว้ได้เลย เมื่อแพทย์พร้อม ระบบจะพาเข้าห้องให้อัตโนมัติ', 'Keep this page open. You will join automatically when the doctor is ready.')}</p>
           </div>
           <DoctorStrip info={info} />
         </PreCallShell>
@@ -461,10 +464,10 @@ export default function ConsultPage() {
       {status === 'joining' && (
         <div className="fixed inset-0 flex flex-col items-center justify-center bg-black/80 z-50 text-white">
           <IconLoader2 size={36} className="animate-spin mb-4" />
-          <p className="mb-4">{'กำลังเข้าห้องปรึกษา'}</p>
+          <p className="mb-4">{t('กำลังเข้าห้องปรึกษา', 'Joining')}</p>
           {roomUrl && (
             <a href={roomUrl} target="_blank" rel="noopener noreferrer" className="text-white/70 underline text-sm">
-              {'ค้างนาน? เปิดในแท็บใหม่'}
+              {t('ค้างนาน? เปิดในแท็บใหม่', 'Taking too long? Open in a new tab')}
             </a>
           )}
         </div>
@@ -477,16 +480,16 @@ export default function ConsultPage() {
             <span className="w-20 h-20 rounded-full bg-[var(--hw-blue-bg)] text-[var(--hw-brand-blue)] flex items-center justify-center mx-auto mb-5">
               <IconPhoneOff size={34} />
             </span>
-            <h1 className="font-display text-2xl font-semibold mb-2">{'ออกจากห้องปรึกษาแล้ว'}</h1>
+            <h1 className="font-display text-2xl font-semibold mb-2">{t('ออกจากห้องปรึกษาแล้ว', 'You have left the call')}</h1>
             <p className="text-sm text-[var(--muted)] mb-6">
-              {role === 'doctor' ? 'บันทึกการรักษาและออกใบสั่งยาได้ที่หน้านัดหมาย' : 'ใบสั่งยาและคำแนะนำจากแพทย์จะแสดงในแอปเมื่อแพทย์บันทึกเสร็จ'}
+              {role === 'doctor' ? 'บันทึกการรักษาและออกใบสั่งยาได้ที่หน้านัดหมาย' : t('ใบสั่งยาและคำแนะนำจากแพทย์จะแสดงในแอปเมื่อแพทย์บันทึกเสร็จ', 'Your prescription will appear in the app once the doctor saves it')}
             </p>
             <div className="space-y-3">
               <Link href={back.href} className="block w-full py-3.5 rounded-full font-semibold text-[var(--hw-on-primary)] bg-[var(--hw-primary)]">
-                {role === 'doctor' ? 'ไปหน้านัดหมาย' : 'กลับหน้าหลัก'}
+                {role === 'doctor' ? 'ไปหน้านัดหมาย' : t('กลับหน้าหลัก', 'Back to home')}
               </Link>
               <button onClick={() => createAndJoinRoom()} className="w-full flex items-center justify-center gap-2 py-3 rounded-full text-sm font-semibold border border-[var(--border)]">
-                <IconRefresh size={16} />{'หลุดออกมา? เข้าห้องอีกครั้ง'}
+                <IconRefresh size={16} />{t('หลุดออกมา? เข้าห้องอีกครั้ง', 'Disconnected? Join again')}
               </button>
             </div>
           </div>
@@ -499,14 +502,14 @@ export default function ConsultPage() {
           <div role="alert" className="flex gap-3 rounded-[14px] bg-[var(--hw-red-bg)] p-4 mb-5">
             <IconAlertTriangle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
             <div>
-              <div className="font-semibold text-sm mb-0.5">{'เข้าห้องปรึกษาไม่ได้'}</div>
-              <p className="text-sm text-[var(--muted)]">{error}</p>
+              <div className="font-semibold text-sm mb-0.5">{t('เข้าห้องปรึกษาไม่ได้', 'Could not join')}</div>
+              <p className="text-sm text-[var(--muted)]">{t(error ?? '', 'Something went wrong. Please try again, or message the clinic on LINE.')}</p>
             </div>
           </div>
           {info?.status !== 'cancelled' && role && (
             <button onClick={() => { setStatus(role === 'doctor' ? 'doctor-verify' : 'consent'); setError(null) }}
               className="w-full text-[var(--hw-on-primary)] py-3.5 rounded-full font-semibold bg-[var(--hw-primary)] hover:opacity-90">
-              {'ลองอีกครั้ง'}
+              {t('ลองอีกครั้ง', 'Try again')}
             </button>
           )}
         </PreCallShell>

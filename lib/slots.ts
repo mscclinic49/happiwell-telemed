@@ -107,3 +107,11 @@ export function isBookableSlot(iso: string, schedules: ScheduleRow[], now: Date 
   if (at.getTime() < now.getTime() + leadMinutes * 60_000) return false
   return dayTimes(date, schedules).includes(bkkTime(at)) && at.getUTCSeconds() === 0 && at.getUTCMilliseconds() === 0
 }
+
+/** เวลานัดสำหรับคนไข้: ไทย "วันนี้ 09:15 น." / อังกฤษ "Today 09:15 (Bangkok time)" */
+export function when(date: string, iso: string, lang: 'th' | 'en'): string {
+  const today = date === bkkDate()
+  if (lang === 'th') return `${today ? 'วันนี้' : dateLabel(date)} ${bkkTime(iso)} น.`
+  const d = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+  return `${today ? 'Today' : d} ${bkkTime(iso)} (Bangkok time)`
+}
