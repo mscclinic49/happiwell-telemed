@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -83,8 +83,8 @@ function ResetPasswordContent() {
             <h2 className="text-lg font-bold mb-2">{'ลิงก์หมดอายุหรือไม่ถูกต้อง'}</h2>
             <p className="text-sm text-[var(--muted)] mb-5">{'ลิงก์นี้ใช้ได้เพียง 1 ชั่วโมง กรุณาขอลิงก์ใหม่'}</p>
             <a href="/forgot-password"
-              className="inline-block px-6 py-2.5 rounded-full text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              style={{ background: 'var(--hw-green-dk)' }}>
+              className="inline-block px-6 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
+              style={{ background: 'var(--hw-primary)' }}>
               {'ขอลิงก์ใหม่'}
             </a>
           </div>
@@ -137,8 +137,8 @@ function ResetPasswordContent() {
                 </div>
               )}
               <button type="submit" disabled={saving || password !== confirm || password.length < 8}
-                className="w-full py-3 rounded-full font-semibold text-white text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-                style={{ background: 'var(--hw-green-dk)' }}>
+                className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
+                style={{ background: 'var(--hw-primary)' }}>
                 {saving ? 'กำลังบันทึก...' : 'บันทึกรหัสผ่านใหม่'}
               </button>
             </form>

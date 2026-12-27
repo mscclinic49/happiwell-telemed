@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thTime } from '@/lib/date'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
@@ -169,8 +170,8 @@ export default function DoctorChatPage() {
                       )}
                     </div>
                     {dt && (
-                      <div className="text-[10px] text-[var(--muted)] flex-shrink-0">
-                        {dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                      <div className="text-xs text-[var(--muted)] flex-shrink-0">
+                        {thTime(dt)}
                       </div>
                     )}
                   </button>
@@ -196,7 +197,7 @@ export default function DoctorChatPage() {
               <div className="font-semibold text-sm text-[var(--foreground)] truncate">{patientName(active)}</div>
               {active.appointment_id && (
                 <a href={`/doctor/appointments/${active.appointment_id}`}
-                  className="text-[10px] text-[var(--hw-green-dk)] hover:underline">
+                  className="text-xs text-[var(--hw-green-dk)] hover:underline">
                   {'ดูห้องตรวจ →'}
                 </a>
               )}
@@ -214,7 +215,7 @@ export default function DoctorChatPage() {
                 <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[75%] px-3 py-2 rounded-[14px] text-sm ${
                     mine
-                      ? 'bg-[var(--hw-green-dk)] text-white rounded-br-[4px]'
+                      ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)] rounded-br-[4px]'
                       : 'bg-[var(--card-bg)] border border-[var(--border)] rounded-bl-[4px] text-[var(--foreground)]'
                   }`}>
                     {m.content}
@@ -233,7 +234,7 @@ export default function DoctorChatPage() {
               placeholder={'พิมพ์ข้อความ...'}
               className="flex-1 px-3 py-2 rounded-[10px] border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]" />
             <button onClick={sendMessage} disabled={!input.trim() || sending}
-              className="w-9 h-9 rounded-[10px] bg-[var(--hw-green-dk)] text-white flex items-center justify-center disabled:opacity-40 flex-shrink-0">
+              className="w-9 h-9 rounded-[10px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] flex items-center justify-center disabled:opacity-40 flex-shrink-0">
               <IconSend size={16} />
             </button>
           </div>

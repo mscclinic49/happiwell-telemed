@@ -21,7 +21,6 @@ export type Slot = { time: string; iso: string; booked: boolean; past: boolean }
 
 export const DAY_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
 export const DAY_LONG = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์']
-export const MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
 const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 const toHHMM = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
@@ -50,13 +49,13 @@ export function slotIso(date: string, hhmm: string): string {
   return new Date(`${date}T${hhmm}:00+07:00`).toISOString()
 }
 
-/** ป้ายวันที่ภาษาไทย เช่น "พฤ. 19 พ.ย." */
+/** ป้ายวันที่ภาษาไทย เช่น "พฤ. 19/11/69" */
 export function dateLabel(date: string, long = false): string {
-  const [, m, d] = date.split('-').map(Number)
+  const [y, m, d] = date.split('-').map(Number)
   const dow = dayOfWeek(date)
   return long
-    ? `วัน${DAY_LONG[dow]}ที่ ${d} ${MONTH_SHORT[m - 1]} ${Number(date.slice(0, 4)) + 543}`
-    : `${DAY_SHORT[dow]} ${d} ${MONTH_SHORT[m - 1]}`
+    ? `วัน${DAY_LONG[dow]}ที่ ${d}/${m}/${(y + 543) % 100}`
+    : `${DAY_SHORT[dow]} ${d}/${m}/${(y + 543) % 100}`
 }
 
 function scheduleFor(date: string, schedules: ScheduleRow[]) {
@@ -107,4 +106,12 @@ export function isBookableSlot(iso: string, schedules: ScheduleRow[], now: Date 
   if (date < today || date > addDays(today, BOOKING_DAYS - 1)) return false
   if (at.getTime() < now.getTime() + leadMinutes * 60_000) return false
   return dayTimes(date, schedules).includes(bkkTime(at)) && at.getUTCSeconds() === 0 && at.getUTCMilliseconds() === 0
+}
+
+/** เวลานัดสำหรับคนไข้: ไทย "วันนี้ 09:15 น." / อังกฤษ "Today 09:15 (Bangkok time)" */
+export function when(date: string, iso: string, lang: 'th' | 'en'): string {
+  const today = date === bkkDate()
+  if (lang === 'th') return `${today ? 'วันนี้' : dateLabel(date)} ${bkkTime(iso)} น.`
+  const d = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+  return `${today ? 'Today' : d} ${bkkTime(iso)} (Bangkok time)`
 }

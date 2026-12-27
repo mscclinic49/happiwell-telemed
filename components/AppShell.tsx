@@ -138,7 +138,7 @@ function MenuItems({ onClose, onSignOut }: { onClose: () => void; onSignOut: () 
         <div key={section.title}>
           {si > 0 && <div className="border-t border-[var(--border)]" />}
           <div className="px-4 py-2">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)] mb-1">
+            <div className="text-xs font-bold uppercase tracking-widest text-[var(--muted)] mb-1">
               {section.title}
             </div>
             {section.items.map(({ href, label, Icon }) => (
@@ -148,7 +148,7 @@ function MenuItems({ onClose, onSignOut }: { onClose: () => void; onSignOut: () 
                 onClick={onClose}
                 className="flex items-center gap-2.5 px-2 py-2.5 rounded-[10px] text-sm hover:bg-[var(--hw-mint-bg)] transition-colors"
               >
-                <Icon size={16} className="text-[var(--hw-green)] flex-shrink-0" />
+                <Icon size={16} className="text-[var(--hw-green-dk)] flex-shrink-0" />
                 {label}
               </Link>
             ))}
@@ -298,7 +298,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <h2 className="text-lg font-bold mb-2">{'ยืนยันตัวตนก่อน'}</h2>
         <p className="text-sm text-[var(--muted)] mb-5">{'กรุณายืนยันตัวตนด้วยบัตรประชาชนก่อนพบแพทย์ ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ'}</p>
-        <a href="/account/profile" className="inline-block px-6 py-3 rounded-full bg-[var(--hw-green)] text-white text-sm font-semibold hover:opacity-90 transition-opacity">
+        <a href="/account/profile" className="inline-block px-6 py-3 rounded-full bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm font-semibold hover:opacity-90 transition-opacity">
           {'ยืนยันตัวตนตอนนี้'}
         </a>
       </div>
@@ -323,7 +323,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={href} href={href}
                 className={`font-display flex items-center gap-3 px-3 py-3 rounded-[10px] text-base font-medium transition-colors ${
-                  active ? 'text-[var(--hw-green)] font-semibold bg-[var(--hw-mint-bg)]' : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--hw-mint-bg)]'
+                  active ? 'text-[var(--hw-green-dk)] font-semibold bg-[var(--hw-mint-bg)]' : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--hw-mint-bg)]'
                 }`}>
                 <div className="relative">
                   <Icon size={21} strokeWidth={active ? 2.2 : 1.8} />
@@ -370,8 +370,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const isChatWithBadge = href === '/chat' && unreadChat > 0
             return (
               <Link key={href} href={href}
-                className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
-                  active ? 'text-[var(--hw-green)]' : 'text-[var(--muted)]'
+                className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium transition-colors ${
+                  active ? 'text-[var(--hw-green-dk)]' : 'text-[var(--muted)]'
                 }`}>
                 <div className="relative">
                   <Icon size={22} strokeWidth={active ? 2.2 : 1.6} />

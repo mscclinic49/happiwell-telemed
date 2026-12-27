@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
@@ -9,7 +9,8 @@ import {
   IconCheck, IconX, IconUser, IconId, IconClock, IconExternalLink, IconUpload,
 } from '@tabler/icons-react'
 import { useAuth } from '@/lib/auth-context'
-import { ageFromDob } from '@/lib/date'
+import { HnLink } from '@/components/HnLink'
+import { ageFromDob, thDate } from '@/lib/date'
 
 const sb = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,7 +22,7 @@ type Patient = {
   title: string | null; phone: string | null; date_of_birth: string | null
   gender: string | null; blood_type: string | null; weight: number | null
   height: number | null; allergies: string | null; identity_verified: boolean
-  email: string | null
+  email: string | null; hn: string | null
 }
 
 type KycRecord = {
@@ -67,7 +68,7 @@ export default function PatientDetailPage() {
 
   const load = useCallback(async () => {
     const [p, k, m, v, l, h] = await Promise.all([
-      sb.from('hw_users').select('id,full_name,first_name,last_name,title,phone,date_of_birth,gender,blood_type,weight,height,allergies,identity_verified,email').eq('id', id).single(),
+      sb.from('hw_users').select('id,full_name,first_name,last_name,title,phone,date_of_birth,gender,blood_type,weight,height,allergies,identity_verified,email,hn').eq('id', id).single(),
       sb.from('hw_identity_verifications').select('id,id_type,id_number,storage_path,status,rejection_reason,submitted_at').eq('user_id', id).order('submitted_at', { ascending: false }).limit(1).maybeSingle(),
       sb.from('hw_medications').select('id,name,dosage,frequency,start_date,hospital,status').eq('user_id', id).order('created_at', { ascending: false }),
       sb.from('hw_vaccines').select('id,vaccine_name,dose_number,vaccinated_date,hospital,status').eq('user_id', id).order('created_at', { ascending: false }),
@@ -135,7 +136,7 @@ export default function PatientDetailPage() {
   const age = ageFromDob(patient.date_of_birth)
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-3xl mx-auto px-5 py-6 pb-12">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <button onClick={() => router.back()} className="p-1.5 -ml-1 text-[var(--muted)] hover:text-[var(--foreground)]">
@@ -152,12 +153,14 @@ export default function PatientDetailPage() {
         </div>
       </div>
 
+      <HnLink userId={patient.id} hn={patient.hn} patientName={displayName || '(ไม่ระบุชื่อ)'} onSaved={load} />
+
       {/* Tabs */}
       <div className="flex gap-1 mb-5 overflow-x-auto pb-1">
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-medium whitespace-nowrap transition-colors flex-shrink-0
-              ${tab === t.key ? 'bg-[var(--hw-green-dk)] text-white' : 'bg-[var(--card-bg)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]'}`}>
+              ${tab === t.key ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'bg-[var(--card-bg)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]'}`}>
             <t.Icon size={14} />{t.label}
           </button>
         ))}
@@ -189,7 +192,7 @@ export default function PatientDetailPage() {
                     {kyc.status === 'verified' ? 'ยืนยันตัวตนแล้ว' : kyc.status === 'pending' ? 'รอตรวจสอบ' : 'ปฏิเสธแล้ว'}
                   </div>
                   <div className="text-xs text-[var(--muted)]">
-                    {'ส่งเมื่อ '}{new Date(kyc.submitted_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                    {'ส่งเมื่อ '}{thDate(kyc.submitted_at)}
                   </div>
                 </div>
               </div>
@@ -202,7 +205,7 @@ export default function PatientDetailPage() {
                 </div>
                 <div className="flex items-center px-4 py-3 gap-4">
                   <span className="text-xs text-[var(--muted)] w-28 flex-shrink-0">{'เลขที่'}</span>
-                  <span className="text-sm font-mono">{kyc.id_number}</span>
+                  <span className="text-sm tabular-nums">{kyc.id_number}</span>
                 </div>
                 {kyc.rejection_reason && (
                   <div className="flex items-center px-4 py-3 gap-4">
@@ -234,7 +237,7 @@ export default function PatientDetailPage() {
                   {!showRejectInput ? (
                     <div className="flex gap-2">
                       <button onClick={approveKyc} disabled={saving === 'kyc' || !idCardUrl}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 rounded-[12px] bg-[var(--hw-green-dk)] text-white text-sm font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity">
+                        className="flex-1 flex items-center justify-center gap-2 py-3 rounded-[12px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity">
                         <IconShieldCheck size={16} />
                         {saving === 'kyc' ? 'กำลังบันทึก...' : 'ยืนยันตัวตน'}
                       </button>
@@ -404,7 +407,7 @@ function LabTab({ labs, patientId, onApprove, onUploaded, saving }: {
             <button onClick={() => { setShowForm(false); setFile(null); setUploadErr(null) }}
               className="flex-1 py-2 rounded-[8px] border border-[var(--border)] text-xs text-[var(--muted)]">{'ยกเลิก'}</button>
             <button onClick={handleUpload} disabled={!file || uploading}
-              className="flex-1 py-2 rounded-[8px] bg-[var(--hw-green-dk)] text-white text-xs font-medium disabled:opacity-40 hover:opacity-90">
+              className="flex-1 py-2 rounded-[8px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-xs font-medium disabled:opacity-40 hover:opacity-90">
               {uploading ? 'กำลังอัพโหลด...' : 'อัพโหลด'}
             </button>
           </div>
@@ -433,12 +436,12 @@ function LabTab({ labs, patientId, onApprove, onUploaded, saving }: {
                   </a>
                 )}
               </div>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${S[status] ?? ''}`}>{L[status] ?? status}</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${S[status] ?? ''}`}>{L[status] ?? status}</span>
             </div>
             {status === 'pending' && (
               <div className="flex gap-2 mt-3">
                 <button onClick={() => onApprove(l.id, true)} disabled={saving === l.id}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[8px] bg-[var(--hw-green-dk)] text-white text-xs font-medium hover:opacity-90 disabled:opacity-50">
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[8px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-xs font-medium hover:opacity-90 disabled:opacity-50">
                   <IconCheck size={13} />{'อนุมัติ'}
                 </button>
                 <button onClick={() => onApprove(l.id, false)} disabled={saving === l.id}
@@ -471,12 +474,12 @@ function HealthTab<T extends { id: string; status: string }>({
         <div key={item.id} className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4">
           <div className="flex items-start gap-3">
             <div className="flex-1 min-w-0 flex flex-col gap-0.5">{renderRow(item)}</div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${S[item.status] ?? 'bg-gray-100 text-gray-600'}`}>{L[item.status] ?? item.status}</span>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${S[item.status] ?? 'bg-gray-100 text-gray-600'}`}>{L[item.status] ?? item.status}</span>
           </div>
           {item.status === 'pending' && (
             <div className="flex gap-2 mt-3">
               <button onClick={() => onApprove(item.id, true)} disabled={saving === item.id}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[8px] bg-[var(--hw-green-dk)] text-white text-xs font-medium hover:opacity-90 disabled:opacity-50 transition-opacity">
+                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-[8px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-xs font-medium hover:opacity-90 disabled:opacity-50 transition-opacity">
                 <IconCheck size={13} />{'อนุมัติ'}
               </button>
               <button onClick={() => onApprove(item.id, false)} disabled={saving === item.id}

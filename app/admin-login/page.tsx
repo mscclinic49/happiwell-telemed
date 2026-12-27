@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -96,8 +96,8 @@ export default function AdminLoginPage() {
             )}
 
             <button type="submit" disabled={loading}
-              className="w-full py-3 rounded-full font-semibold text-white text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-              style={{ background: 'var(--hw-green-dk)' }}>
+              className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
+              style={{ background: 'var(--hw-primary)' }}>
               {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
             </button>
           </form>

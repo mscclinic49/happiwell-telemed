@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useRef, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
@@ -177,12 +177,12 @@ export default function AdminDoctorsPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-lg font-bold">{'จัดการข้อมูลแพทย์'}</h1>
         <button onClick={openNew}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-white"
-          style={{ background: 'var(--hw-green)' }}>
+          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]"
+          style={{ background: 'var(--hw-primary)' }}>
           <IconPlus size={15} />{'เพิ่มแพทย์'}
         </button>
       </div>
@@ -353,8 +353,8 @@ export default function AdminDoctorsPage() {
               {'ยกเลิก'}
             </button>
             <button type="submit" disabled={saving}
-              className="flex-1 py-3 rounded-full text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40 transition-opacity"
-              style={{ background: 'var(--hw-green)' }}>
+              className="flex-1 py-3 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
+              style={{ background: 'var(--hw-primary)' }}>
               {saving ? 'กำลังบันทึก...' : (editing ? 'บันทึกการแก้ไข' : 'เพิ่มแพทย์')}
             </button>
           </div>

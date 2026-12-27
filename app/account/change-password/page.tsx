@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
@@ -78,8 +78,8 @@ export default function ChangePasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 rounded-full font-semibold text-white disabled:opacity-40 hover:opacity-90 transition-opacity"
-          style={{ background: 'var(--hw-green)' }}
+          className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity"
+          style={{ background: 'var(--hw-primary)' }}
         >
           {loading ? 'กำลังบันทึก...' : 'บันทึกรหัสผ่านใหม่'}
         </button>

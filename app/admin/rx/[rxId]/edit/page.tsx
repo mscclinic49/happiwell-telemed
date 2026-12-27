@@ -1,5 +1,6 @@
 'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
@@ -81,13 +82,14 @@ export default function AdminRxEditPage() {
     setSaving(true)
     setError(null)
     try {
-      await Promise.all(
+      const res = await Promise.all(
         items.map(i =>
           sb.from('hw_rx_items').update({
             quantity: i.quantity ? parseInt(i.quantity) : null,
-          }).eq('id', i.id)
+          }).eq('id', i.id).select('id')
         )
       )
+      if (res.some(r => r.error || !r.data?.length)) throw new Error('save failed')
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
     } catch {
@@ -106,7 +108,7 @@ export default function AdminRxEditPage() {
 
   if (error && !rx) {
     return (
-      <div className="max-w-2xl mx-auto px-5 py-10 text-center text-[var(--muted)]">
+      <div className="max-w-3xl mx-auto px-5 py-10 text-center text-[var(--muted)]">
         <p>{error}</p>
         <Link href="/admin/prescriptions" className="text-sm text-[var(--hw-green-dk)] mt-4 inline-block">← กลับ</Link>
       </div>
@@ -117,7 +119,7 @@ export default function AdminRxEditPage() {
   const doctorName  = rx?.hw_appointments?.hw_doctors?.full_name ?? '—'
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-10">
+    <div className="max-w-3xl mx-auto px-5 py-6 pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <Link href="/admin/prescriptions"
@@ -131,7 +133,7 @@ export default function AdminRxEditPage() {
           </div>
           <p className="text-xs text-[var(--muted)] mt-0.5">
             {patientName}{' · '}{doctorName}
-            {rx?.created_at && ' · ' + new Date(rx.created_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+            {rx?.created_at && ' · ' + thDate(rx.created_at)}
           </p>
         </div>
       </div>
@@ -145,16 +147,16 @@ export default function AdminRxEditPage() {
 
       <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-1 mb-4">
         {/* Column header */}
-        <div className="grid grid-cols-[2fr_1fr_1fr] gap-2 px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)] border-b border-[var(--border)]">
+        <div className="grid grid-cols-[2fr_1fr_1fr] gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)] border-b border-[var(--border)]">
           <span>{'ยา'}</span>
-          <span>{'ขนาด / วิธีกิน'}</span>
-          <span>{'จำนวน (เม็ด)'}</span>
+          <span>{'จำนวนวัน'}</span>
+          <span>{'จำนวน'}</span>
         </div>
 
         {items.map(item => (
           <div key={item.id} className="grid grid-cols-[2fr_1fr_1fr] gap-2 px-3 py-3 border-b border-[var(--border)] last:border-0 items-center">
             <div>
-              <p className="text-sm font-medium">{item.drug_name}</p>
+              <p className="text-sm font-medium">{item.drug_name.toUpperCase()}</p>
               {item.dosage && <p className="text-xs text-[var(--muted)] mt-0.5">{item.dosage}</p>}
               {item.frequency && <p className="text-xs text-[var(--muted)]">{item.frequency}</p>}
               {item.instructions && <p className="text-xs text-[var(--muted)]">{item.instructions}</p>}
@@ -186,7 +188,7 @@ export default function AdminRxEditPage() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-semibold text-white bg-[var(--hw-green-dk)] hover:opacity-90 disabled:opacity-50 transition-opacity">
+          className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] bg-[var(--hw-primary)] hover:opacity-90 disabled:opacity-50 transition-opacity">
           {saved
             ? <><IconCheck size={16} />{'บันทึกแล้ว'}</>
             : saving

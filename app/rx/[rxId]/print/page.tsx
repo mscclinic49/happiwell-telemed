@@ -1,6 +1,8 @@
-﻿'use client'
+'use client'
 
+import { thDate, thTime } from '@/lib/date'
 import { useEffect, useRef, useState } from 'react'
+import { unitTh } from '@/lib/rx'
 import { useParams } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 
@@ -10,7 +12,7 @@ const sb = createBrowserClient(
 )
 
 type RxItem = {
-  id: string; drug_name: string; dosage: string | null; frequency: string | null
+  id: string; unit: string | null; drug_name: string; dosage: string | null; frequency: string | null
   duration: string | null; instructions: string | null
   quantity: number | null; sort_order: number
 }
@@ -38,12 +40,6 @@ function calcAge(dob: string | null): string {
   return `${y} ปี ${m} เดือน ${days} วัน`
 }
 
-function thaiDate(iso: string): string {
-  const d = new Date(iso)
-  const MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
-}
-
 export default function RxPrintPage() {
   const { rxId } = useParams<{ rxId: string }>()
   const [rx, setRx] = useState<RxData | null>(null)
@@ -55,7 +51,7 @@ export default function RxPrintPage() {
   useEffect(() => {
     sb.from('hw_rx')
       .select(`id, diagnosis, notes, created_at,
-        hw_rx_items(id, drug_name, dosage, frequency, duration, instructions, quantity, sort_order),
+        hw_rx_items(id, unit, drug_name, dosage, frequency, duration, instructions, quantity, sort_order),
         hw_appointments(scheduled_at, symptoms,
           hw_users(id, full_name, first_name, last_name, title, date_of_birth, blood_type, allergies, hn, cid, insurance_type),
           hw_doctors(full_name, license_no)
@@ -63,7 +59,7 @@ export default function RxPrintPage() {
       .eq('id', rxId)
       .single()
       .then(({ data }) => {
-        if (!data) return
+        if (!data) { setLoading(false); return }
         const d = data as unknown as RxData
         d.hw_rx_items = [...d.hw_rx_items].sort((a, b) => a.sort_order - b.sort_order)
         setRx(d)
@@ -123,7 +119,7 @@ export default function RxPrintPage() {
       }
 
       const patientName = rx?.hw_appointments?.hw_users?.first_name ?? rx?.hw_appointments?.hw_users?.full_name ?? 'rx'
-      pdf.save(`ใบสั่งยา_${patientName}_${new Date().toLocaleDateString('th-TH').replace(/\//g, '-')}.pdf`)
+      pdf.save(`ใบสั่งยา_${patientName}_${thDate(new Date()).replace(/\//g, '-')}.pdf`)
     } finally {
       setGenerating(false)
     }
@@ -135,6 +131,9 @@ export default function RxPrintPage() {
     }
   }, [loading, rx])
 
+  if (!loading && !rx) {
+    return <div className="flex items-center justify-center h-screen text-sm text-gray-500">{'ไม่พบใบสั่งยา หรือไม่มีสิทธิ์ดู'}</div>
+  }
   if (loading || !rx) {
     return <div className="flex items-center justify-center h-screen text-sm text-gray-500">{'กำลังโหลด...'}</div>
   }
@@ -143,8 +142,8 @@ export default function RxPrintPage() {
   const patient = appt?.hw_users
   const doctor = appt?.hw_doctors
   const dt = appt ? new Date(appt.scheduled_at) : new Date(rx.created_at)
-  const timeStr = dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-  const patientName = [patient?.title, patient?.first_name ?? patient?.full_name, patient?.last_name].filter(Boolean).join('')
+  const timeStr = thTime(dt)
+  const patientName = [`${patient?.title ?? ''}${patient?.first_name ?? patient?.full_name ?? ''}`, patient?.last_name].filter(Boolean).join(' ')
   const allergy = vitals?.drug_allergy || patient?.allergies || ''
   const cc = vitals?.cc || appt?.symptoms || ''
 
@@ -214,7 +213,7 @@ export default function RxPrintPage() {
           <tbody>
             <tr>
               <td style={{ width: '30%' }}><b>{'HN'}</b>{' '}{patient?.hn || '—'}</td>
-              <td style={{ width: '35%' }}><b>{'วันที่'}</b>{' '}{thaiDate(rx.created_at)}</td>
+              <td style={{ width: '35%' }}><b>{'วันที่'}</b>{' '}{thDate(rx.created_at)}</td>
               <td style={{ width: '20%' }}><b>{'เวลา'}</b>{' '}{timeStr}</td>
             </tr>
           </tbody>
@@ -258,7 +257,7 @@ export default function RxPrintPage() {
               <tr key={item.id}>
                 <td className="num">{idx + 1}</td>
                 <td>
-                  <div style={{ fontWeight: 'bold' }}>{item.drug_name}</div>
+                  <div style={{ fontWeight: 'bold' }}>{item.drug_name.toUpperCase()}</div>
                   {(item.dosage || item.frequency || item.duration) && (
                     <div style={{ fontSize: 11.5 }}>
                       {[item.dosage, item.frequency, item.duration ? `${item.duration} วัน` : ''].filter(Boolean).join(' · ')}
@@ -266,7 +265,7 @@ export default function RxPrintPage() {
                   )}
                   {item.instructions && <div style={{ fontSize: 11.5 }}>{item.instructions}</div>}
                 </td>
-                <td className="num">{item.quantity ?? '—'}</td>
+                <td className="num">{item.quantity != null ? `${item.quantity} ${unitTh(item.unit)}`.trim() : '—'}</td>
               </tr>
             ))}
           </tbody>

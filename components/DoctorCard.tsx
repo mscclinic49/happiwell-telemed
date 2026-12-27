@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import Link from 'next/link'
 import Image from 'next/image'
@@ -45,12 +45,12 @@ function ScheduleBadges({ schedules }: { schedules: DoctorSchedule[] }) {
           <IconClock size={12} className="text-[var(--muted)] flex-shrink-0" />
           <div className="flex gap-1">
             {DAY_ORDER.filter(d => g.days.includes(d)).map(d => (
-              <span key={d} className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--hw-mint-bg)] text-[var(--hw-green)]">
+              <span key={d} className="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]">
                 {DAY_SHORT[d]}
               </span>
             ))}
           </div>
-          <span className="text-[11px] text-[var(--muted)]">{g.start}{'–'}{g.end}{' น.'}</span>
+          <span className="text-xs text-[var(--muted)]">{g.start}{'–'}{g.end}{' น.'}</span>
         </div>
       ))}
     </div>
@@ -76,7 +76,7 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
             sizes="110px"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-[var(--hw-green)] font-bold text-2xl">
+          <div className="absolute inset-0 flex items-center justify-center text-[var(--hw-green-dk)] font-bold text-2xl">
             {initials}
           </div>
         )}
@@ -92,13 +92,13 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
             <div>
               <h3 className="font-bold text-[15px] leading-snug">{doctor.full_name}</h3>
               {doctor.license_no && (
-                <p className="text-[11px] text-[var(--muted)] mt-0.5">{doctor.license_no}</p>
+                <p className="text-xs text-[var(--muted)] mt-0.5">{doctor.license_no}</p>
               )}
             </div>
             <IconChevronRight size={16} className="text-[var(--muted)] flex-shrink-0 mt-0.5" />
           </div>
           {doctor.specialty && (
-            <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-semibold mt-1.5" style={{ background: bg, color: text }}>
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-semibold mt-1.5" style={{ background: bg, color: text }}>
               <IconStethoscope size={10} />{doctor.specialty}
             </span>
           )}

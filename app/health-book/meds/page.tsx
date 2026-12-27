@@ -1,4 +1,6 @@
 'use client'
+import { unitTh } from '@/lib/rx'
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
@@ -20,7 +22,7 @@ type Vaccine = {
   hospital: string | null; next_due_date: string | null; status: string
 }
 type RxDrug = {
-  id: string; drug_name: string; dosage: string | null; frequency: string | null
+  id: string; unit: string | null; drug_name: string; dosage: string | null; frequency: string | null
   duration: string | null; instructions: string | null; quantity: number | null
 }
 type Prescription = {
@@ -54,7 +56,7 @@ export default function MedsPage() {
       sb.from('hw_vaccines').select('id,vaccine_name,dose_number,vaccinated_date,hospital,next_due_date,status').eq('user_id', user.id).eq('status', 'approved').order('vaccinated_date', { ascending: false }),
       sb.from('hw_vaccines').select('id,vaccine_name,status').eq('user_id', user.id).eq('status', 'pending'),
       sb.from('hw_rx')
-        .select('id,created_at,diagnosis,hw_rx_items(id,drug_name,dosage,frequency,duration,instructions,quantity),hw_doctors(full_name)')
+        .select('id,created_at,diagnosis,hw_rx_items(id, unit, drug_name,dosage,frequency,duration,instructions,quantity),hw_doctors(full_name)')
         .eq('patient_id', user.id)
         .order('created_at', { ascending: false })
         .limit(10),
@@ -88,7 +90,7 @@ export default function MedsPage() {
           <button key={k} onClick={() => setTab(k)}
             className={'px-4 py-2 rounded-full text-sm font-medium border transition-colors ' +
               (tab === k
-                ? 'bg-[var(--hw-green)] text-white border-transparent'
+                ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)] border-transparent'
                 : 'border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]')}>
             {l}
           </button>
@@ -120,12 +122,12 @@ export default function MedsPage() {
                           )}
                           {rx.created_at && (
                             <p className="text-xs text-[var(--muted)]">
-                              {new Date(rx.created_at).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                              {thDate(rx.created_at)}
                             </p>
                           )}
                         </div>
                         {rx.diagnosis && (
-                          <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green)] px-2 py-0.5 rounded-full max-w-[140px] truncate">
+                          <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] px-2 py-0.5 rounded-full max-w-[140px] truncate">
                             {rx.diagnosis}
                           </span>
                         )}
@@ -135,7 +137,7 @@ export default function MedsPage() {
                           <div key={drug.id} className="flex gap-2.5">
                             <span className="text-xs text-[var(--muted)] w-4 flex-shrink-0 pt-0.5">{i + 1}.</span>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium leading-snug">{drug.drug_name}</p>
+                              <p className="text-sm font-medium leading-snug">{drug.drug_name.toUpperCase()}</p>
                               {(drug.dosage || drug.frequency || drug.duration) && (
                                 <p className="text-xs text-[var(--muted)] mt-0.5">
                                   {[drug.dosage, drug.frequency, drug.duration ? drug.duration + ' วัน' : ''].filter(Boolean).join(' · ')}
@@ -146,7 +148,7 @@ export default function MedsPage() {
                               )}
                             </div>
                             {drug.quantity != null && (
-                              <span className="text-xs text-[var(--muted)] flex-shrink-0">{drug.quantity} เม็ด</span>
+                              <span className="text-xs text-[var(--muted)] flex-shrink-0">{`${drug.quantity} ${unitTh(drug.unit)}`.trim()}</span>
                             )}
                           </div>
                         ))}
@@ -186,7 +188,7 @@ export default function MedsPage() {
                           {rec.reminder_enabled
                             ? <IconBell size={14} className="text-[var(--hw-orange)]"/>
                             : <IconBellOff size={14} className="text-[var(--muted)]"/>}
-                          {rec.source === 'clinic' && <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green)] px-1.5 py-0.5 rounded-full">{'คลินิก'}</span>}
+                          {rec.source === 'clinic' && <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] px-1.5 py-0.5 rounded-full">{'คลินิก'}</span>}
                         </div>
                         {rec.dosage && <p className="text-xs text-[var(--muted)] mt-0.5">{rec.dosage}{rec.frequency ? ' · ' + rec.frequency : ''}</p>}
                         {rec.times && rec.times.length > 0 && <p className="text-xs text-[var(--hw-orange)] mt-1">{'⏰ '}{rec.times.join(', ')}{' น.'}</p>}
@@ -229,13 +231,13 @@ export default function MedsPage() {
                         <p className="text-sm font-semibold">{rec.vaccine_name}</p>
                         <p className="text-xs text-[var(--muted)]">{'เข็มที่ '}{rec.dose_number}</p>
                         <p className="text-xs text-[var(--muted)] mt-0.5">
-                          {new Date(rec.vaccinated_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                          {thDate(rec.vaccinated_date)}
                           {rec.hospital ? ' · ' + rec.hospital : ''}
                         </p>
                         {rec.next_due_date && (
-                          <p className={"text-xs mt-1 " + (isOverdue(rec.next_due_date) ? 'text-red-500' : 'text-[var(--hw-green)]')}>
+                          <p className={"text-xs mt-1 " + (isOverdue(rec.next_due_date) ? 'text-red-500' : 'text-[var(--hw-green-dk)]')}>
                             {isOverdue(rec.next_due_date) ? '⚠️ เลยกำหนด: ' : '📅 ฉีดครั้งถัดไป: '}
-                            {new Date(rec.next_due_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                            {thDate(rec.next_due_date)}
                           </p>
                         )}
                       </div>

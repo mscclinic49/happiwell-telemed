@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -112,7 +112,7 @@ export default function DoctorDetailPage() {
                 <div key={day} className={`flex items-center justify-between py-2.5 px-3 rounded-[10px] ${s?.is_available ? 'bg-[var(--hw-mint-bg)]' : 'bg-[var(--background)]'}`}>
                   <div className="flex items-center gap-3">
                     <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                      s?.is_available ? 'bg-[var(--hw-green-dk)] text-white' : 'bg-[var(--border)] text-[var(--muted)]'
+                      s?.is_available ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'bg-[var(--border)] text-[var(--muted)]'
                     }`}>
                       {DAY_SHORT[day]}
                     </span>

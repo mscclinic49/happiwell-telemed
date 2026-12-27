@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDate, thTime } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { IconCalendarClock, IconPlus, IconX, IconCheck, IconAlertCircle, IconChevronDown } from '@tabler/icons-react'
@@ -98,7 +99,7 @@ export default function AdminAppointmentsPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <IconCalendarClock size={20} className="text-[var(--hw-green-dk)]" />
@@ -106,8 +107,8 @@ export default function AdminAppointmentsPage() {
         </div>
         <button
           onClick={() => { setShowForm(v => !v); setError(null) }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-white"
-          style={{ background: 'var(--hw-green)' }}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]"
+          style={{ background: 'var(--hw-primary)' }}
         >
           {showForm ? <IconX size={15} /> : <IconPlus size={15} />}
           {showForm ? 'ยกเลิก' : 'สร้างนัดหมาย'}
@@ -190,8 +191,8 @@ export default function AdminAppointmentsPage() {
           )}
 
           <button type="submit" disabled={saving}
-            className="w-full py-3 rounded-full font-semibold text-white hover:opacity-90 disabled:opacity-40 transition-opacity"
-            style={{ background: 'var(--hw-green)' }}>
+            className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
+            style={{ background: 'var(--hw-primary)' }}>
             {saving ? 'กำลังบันทึก...' : 'สร้างนัดหมาย (ยืนยันแล้ว)'}
           </button>
         </form>
@@ -215,8 +216,8 @@ export default function AdminAppointmentsPage() {
                     {a.hw_doctors?.full_name} · {a.hw_doctors?.specialty}
                   </div>
                   <div className="text-xs text-[var(--muted)] mt-0.5">
-                    {dt.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-                    {' '}{dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} {'น.'}
+                    {thDate(dt)}
+                    {' '}{thTime(dt)} {'น.'}
                   </div>
                 </div>
                 <span className={`text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${cfg.color}`}>
@@ -228,8 +229,8 @@ export default function AdminAppointmentsPage() {
                 <div className="flex gap-2">
                   {a.status === 'pending' && (
                     <button onClick={() => updateStatus(a.id, 'confirmed')}
-                      className="flex-1 text-xs py-2 rounded-full font-medium text-white"
-                      style={{ background: 'var(--hw-green)' }}>
+                      className="flex-1 text-xs py-2 rounded-full font-medium text-[var(--hw-on-primary)]"
+                      style={{ background: 'var(--hw-primary)' }}>
                       {'ยืนยัน'}
                     </button>
                   )}

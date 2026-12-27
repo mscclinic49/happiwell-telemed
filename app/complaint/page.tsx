@@ -1,5 +1,6 @@
 'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
@@ -150,11 +151,11 @@ export default function ComplaintPage() {
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-sm truncate">{c.subject}</div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        ส่งเมื่อ {new Date(c.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        ส่งเมื่อ {thDate(c.created_at)}
                       </div>
                       {c.sla_deadline && !c.resolved_at && (
                         <div className={`text-xs mt-0.5 ${overSLA ? 'text-red-500 dark:text-red-400 font-medium' : 'text-gray-400 dark:text-gray-500'}`}>
-                          {overSLA ? '⚠️ เกิน SLA แล้ว' : `กำหนดแล้วเสร็จ ${new Date(c.sla_deadline).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`}
+                          {overSLA ? '⚠️ เกิน SLA แล้ว' : `กำหนดแล้วเสร็จ ${thDate(c.sla_deadline)}`}
                         </div>
                       )}
                     </div>

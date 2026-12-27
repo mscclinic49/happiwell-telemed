@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
@@ -129,7 +129,7 @@ export default function DeliveryAddressPage() {
           </div>
         )}
 
-        <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold text-white disabled:opacity-40 hover:opacity-90 transition-opacity" style={{ background: 'var(--hw-green)' }}>
+        <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity" style={{ background: 'var(--hw-primary)' }}>
           {saving ? 'กำลังบันทึก...' : 'บันทึกที่อยู่'}
         </button>
       </form>

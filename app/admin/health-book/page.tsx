@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
@@ -110,12 +111,12 @@ export default function AdminHealthBookPage() {
   const totalPending = Object.values(counts).reduce((a, b) => a + b, 0)
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-12">
+    <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center gap-2 mb-1">
         <IconBook2 size={20} className="text-[var(--hw-green-dk)]" />
         <h1 className="text-lg font-bold">{'อนุมัติสมุดสุขภาพ'}</h1>
         {totalPending > 0 && (
-          <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{totalPending}</span>
+          <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">{totalPending}</span>
         )}
       </div>
       <p className="text-xs text-[var(--muted)] mb-5">{'ตรวจสอบและอนุมัติข้อมูลที่คนไข้บันทึกเข้ามา'}</p>
@@ -126,11 +127,11 @@ export default function AdminHealthBookPage() {
           <button key={t.key} onClick={() => setTab(t.key)}
             className={'px-3 py-1.5 rounded-full text-sm font-medium border transition-colors flex items-center gap-1.5 ' +
               (tab === t.key
-                ? 'bg-[var(--hw-green)] text-white border-transparent'
+                ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)] border-transparent'
                 : 'border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]')}>
             <span>{t.emoji}</span>{t.label}
             {counts[t.key] > 0 && (
-              <span className={'text-[10px] font-bold px-1.5 rounded-full ' +
+              <span className={'text-xs font-bold px-1.5 rounded-full ' +
                 (tab === t.key ? 'bg-white/30 text-white' : 'bg-red-500/15 text-red-400')}>
                 {counts[t.key]}
               </span>
@@ -169,7 +170,7 @@ export default function AdminHealthBookPage() {
                 onReject={() => rejectVaccine(v.id)}>
                 <div className="font-semibold text-sm">{v.vaccine_name} <span className="font-normal text-[var(--muted)]">เข็มที่ {v.dose_number}</span></div>
                 <div className="text-xs text-[var(--muted)]">
-                  {new Date(v.vaccinated_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                  {thDate(v.vaccinated_date)}
                   {v.hospital ? ' · ' + v.hospital : ''}
                 </div>
               </PendingCard>
@@ -186,7 +187,7 @@ export default function AdminHealthBookPage() {
                 onReject={() => rejectLab(l.id)}>
                 <div className="font-semibold text-sm">{l.test_name}</div>
                 <div className="text-xs text-[var(--muted)]">
-                  {l.value}{l.unit ? ' ' + l.unit : ''} · {new Date(l.test_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                  {l.value}{l.unit ? ' ' + l.unit : ''} · {thDate(l.test_date)}
                 </div>
               </PendingCard>
             ))
@@ -202,7 +203,7 @@ export default function AdminHealthBookPage() {
                 onReject={() => rejectHistory(h.id)}>
                 <div className="font-semibold text-sm">{h.hospital ?? 'ไม่ระบุสถานพยาบาล'}</div>
                 <div className="text-xs text-[var(--muted)]">
-                  {new Date(h.visit_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}
+                  {thDate(h.visit_date)}
                   {h.doctor ? ' · ' + h.doctor : ''}
                 </div>
                 {h.chief_complaint && <div className="text-xs text-[var(--muted)] mt-0.5">{'อาการ: '}{h.chief_complaint}</div>}
@@ -224,16 +225,16 @@ function PendingCard({ patient, date, children, onApprove, onReject }: {
   return (
     <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4">
       <div className="flex items-center gap-1.5 mb-2">
-        <span className="text-xs font-semibold text-[var(--hw-green)] bg-[var(--hw-green-dk)]/10 px-2 py-0.5 rounded-full">{patient}</span>
-        <span className="flex items-center gap-1 text-[10px] text-[var(--muted)]">
-          <IconClock size={10} />{new Date(date).toLocaleDateString('th-TH', { dateStyle: 'short' })}
+        <span className="text-xs font-semibold text-[var(--hw-green-dk)] bg-[var(--hw-green-dk)]/10 px-2 py-0.5 rounded-full">{patient}</span>
+        <span className="flex items-center gap-1 text-xs text-[var(--muted)]">
+          <IconClock size={10} />{thDate(date)}
         </span>
       </div>
       <div className="mb-3">{children}</div>
       <div className="flex gap-2">
         <button disabled={busy}
           onClick={async () => { setBusy(true); await onApprove() }}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-semibold text-white bg-[var(--hw-green-dk)] hover:opacity-90 disabled:opacity-40 transition-opacity">
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-semibold text-[var(--hw-on-primary)] bg-[var(--hw-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity">
           <IconCheck size={13} />{'อนุมัติ'}
         </button>
         <button disabled={busy}

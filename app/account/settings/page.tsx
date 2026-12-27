@@ -1,5 +1,6 @@
-﻿'use client'
+'use client'
 
+import { thDate } from '@/lib/date'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -216,8 +217,8 @@ export default function AccountSettingsPage() {
                 <button
                   onClick={saveUsername}
                   disabled={savingUn || !username || taken || checking || username.length < 3 || username === currentUsername}
-                  className="w-full py-3 rounded-full font-semibold text-white text-sm hover:opacity-90 disabled:opacity-40 transition-opacity"
-                  style={{ background: 'var(--hw-green-dk)' }}>
+                  className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-40 transition-opacity"
+                  style={{ background: 'var(--hw-primary)' }}>
                   {savingUn ? 'กำลังบันทึก...' : 'บันทึก Username'}
                 </button>
 
@@ -249,8 +250,8 @@ export default function AccountSettingsPage() {
                         {record && (
                           <div className="text-xs text-[var(--muted)] mt-1">
                             {record.withdrawn_at
-                              ? `ถอนแล้ว: ${new Date(record.withdrawn_at).toLocaleDateString('th-TH')}`
-                              : `ยินยอมเมื่อ: ${new Date(record.consented_at).toLocaleDateString('th-TH')}`}
+                              ? `ถอนแล้ว: ${thDate(record.withdrawn_at)}`
+                              : `ยินยอมเมื่อ: ${thDate(record.consented_at)}`}
                           </div>
                         )}
                       </div>
@@ -281,8 +282,8 @@ export default function AccountSettingsPage() {
               <div className="px-5 py-6">
                 <a
                   href="/complaint"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                  style={{ background: 'var(--hw-green)' }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
+                  style={{ background: 'var(--hw-primary)' }}
                 >
                   <IconMessageCircle2 size={16} />
                   {'ส่งเรื่องร้องเรียน'}

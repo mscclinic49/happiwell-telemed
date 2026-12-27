@@ -1,4 +1,5 @@
-﻿'use client'
+'use client'
+import { thDate, thDateTime } from '@/lib/date'
 import { useEffect, useState, useMemo } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
@@ -25,14 +26,14 @@ type Hist = { id: string; hospital: string; visit_date: string; doctor: string |
 
 const getDtxStatus = (v: number) => {
   if (v < 70)  return { label: 'ต่ำ',   color: 'text-[var(--hw-blue)]',   bg: 'bg-[var(--hw-blue-bg)]'  }
-  if (v <= 99) return { label: 'ปกติ',  color: 'text-[var(--hw-green)]',  bg: 'bg-[var(--hw-mint-bg)]'  }
+  if (v <= 99) return { label: 'ปกติ',  color: 'text-[var(--hw-green-dk)]',  bg: 'bg-[var(--hw-mint-bg)]'  }
   if (v <= 125)return { label: 'ระวัง', color: 'text-yellow-600',          bg: 'bg-yellow-100'            }
   return               { label: 'สูง',   color: 'text-red-600',            bg: 'bg-red-100'               }
 }
 
 const getBpStatus = (s: number) => {
   if (s < 90)  return { label: 'ต่ำ',   color: 'text-[var(--hw-blue)]',   bg: 'bg-[var(--hw-blue-bg)]'  }
-  if (s <= 120)return { label: 'ปกติ',  color: 'text-[var(--hw-green)]',  bg: 'bg-[var(--hw-mint-bg)]'  }
+  if (s <= 120)return { label: 'ปกติ',  color: 'text-[var(--hw-green-dk)]',  bg: 'bg-[var(--hw-mint-bg)]'  }
   if (s <= 139)return { label: 'ระวัง', color: 'text-yellow-600',          bg: 'bg-yellow-100'            }
   return               { label: 'สูง',   color: 'text-red-600',            bg: 'bg-red-100'               }
 }
@@ -41,7 +42,7 @@ const getTrend = (cur: number, prev: number) => {
   const d = cur - prev
   if (Math.abs(d) < 1) return { Icon: IconMinus, color: 'text-[var(--muted)]', text: 'เท่าเดิม' }
   if (d > 0) return { Icon: IconTrendingUp, color: 'text-red-500', text: '+' + d.toFixed(0) }
-  return { Icon: IconTrendingDown, color: 'text-[var(--hw-green)]', text: d.toFixed(0) }
+  return { Icon: IconTrendingDown, color: 'text-[var(--hw-green-dk)]', text: d.toFixed(0) }
 }
 
 const inputClass = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green)]'
@@ -72,13 +73,13 @@ export default function RecordPage() {
 
   const dtxChartData = useMemo(() =>
     [...dtxRecords].reverse().slice(-20).map(r => ({
-      date: new Date(r.measured_at).toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }),
+      date: thDate(r.measured_at),
       value: r.value,
     })), [dtxRecords])
 
   const bpChartData = useMemo(() =>
     [...bpRecords].reverse().slice(-20).map(r => ({
-      date: new Date(r.measured_at).toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }),
+      date: thDate(r.measured_at),
       systolic: r.systolic, diastolic: r.diastolic,
     })), [bpRecords])
 
@@ -189,7 +190,7 @@ export default function RecordPage() {
                           <span className={"text-xs px-2 py-0.5 rounded-full " + st.bg + " " + st.color}>{st.label}</span>
                           <span className="text-xs text-[var(--muted)]">{MEAL_STATUS[rec.meal_status]}</span>
                         </div>
-                        <p className="text-xs text-[var(--muted)] mt-0.5">{new Date(rec.measured_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</p>
+                        <p className="text-xs text-[var(--muted)] mt-0.5">{thDateTime(rec.measured_at)}</p>
                         {rec.note && <p className="text-xs text-[var(--muted)] mt-0.5">{rec.note}</p>}
                       </div>
                       <button onClick={async () => { await sb.from('hw_dtx_records').delete().eq('id', rec.id); setDtxRecords(p => p.filter(r => r.id !== rec.id)) }}
@@ -269,7 +270,7 @@ export default function RecordPage() {
                           <span className={"text-xs px-2 py-0.5 rounded-full " + st.bg + " " + st.color}>{st.label}</span>
                           {rec.pulse ? <span className="text-xs text-[var(--muted)]">{'💓 '}{rec.pulse}{' bpm'}</span> : null}
                         </div>
-                        <p className="text-xs text-[var(--muted)] mt-0.5">{new Date(rec.measured_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</p>
+                        <p className="text-xs text-[var(--muted)] mt-0.5">{thDateTime(rec.measured_at)}</p>
                       </div>
                       <button onClick={async () => { await sb.from('hw_bp_records').delete().eq('id', rec.id); setBpRecords(p => p.filter(r => r.id !== rec.id)) }}
                         className="p-2 text-[var(--muted)] hover:text-red-400"><IconTrash size={16}/></button>
@@ -294,7 +295,7 @@ export default function RecordPage() {
                         <p className="text-sm font-semibold truncate">{rec.hospital}</p>
                         {rec.status === 'pending' && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full flex-shrink-0">{'รอยืนยัน'}</span>}
                       </div>
-                      <p className="text-xs text-[var(--muted)]">{new Date(rec.visit_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}</p>
+                      <p className="text-xs text-[var(--muted)]">{thDate(rec.visit_date)}</p>
                       {rec.chief_complaint && <p className="text-xs text-[var(--muted)] mt-0.5">{rec.chief_complaint}</p>}
                     </div>
                     {expandedId === rec.id ? <IconChevronUp size={16} className="text-[var(--muted)]"/> : <IconChevronDown size={16} className="text-[var(--muted)]"/>}
@@ -304,7 +305,7 @@ export default function RecordPage() {
                       {rec.doctor && <p className="text-xs text-[var(--muted)]">{'👨‍⚕️ '}{rec.doctor}</p>}
                       {rec.diagnosis && <p className="text-xs text-[var(--muted)]">{'🔍 '}{rec.diagnosis}</p>}
                       {rec.treatment && <p className="text-xs text-[var(--muted)]">{'💉 '}{rec.treatment}</p>}
-                      {rec.follow_up_date && <p className="text-xs text-purple-600">{'📅 นัดติดตาม: '}{new Date(rec.follow_up_date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}</p>}
+                      {rec.follow_up_date && <p className="text-xs text-purple-600">{'📅 นัดติดตาม: '}{thDate(rec.follow_up_date)}</p>}
                     </div>
                   )}
                 </div>

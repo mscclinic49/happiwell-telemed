@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState } from 'react'
 import { IconHelp, IconChevronDown, IconPhone, IconBrandLine } from '@tabler/icons-react'
@@ -82,8 +82,8 @@ export default function HelpPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <a
             href="tel:020004586"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-white"
-            style={{ background: 'var(--hw-green)' }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]"
+            style={{ background: 'var(--hw-primary)' }}
           >
             <IconPhone size={16} />{'โทร 02-000-4586'}
           </a>
