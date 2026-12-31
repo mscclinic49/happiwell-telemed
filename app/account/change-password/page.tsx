@@ -27,17 +27,17 @@ export default function ChangePasswordPage() {
     setSuccess(true); setPassword(''); setConfirm(''); setLoading(false)
   }
 
-  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-green-dk)]'
+  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-accent)]'
 
   return (
     <div className="max-w-md mx-auto px-5 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <IconLock size={22} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-xl font-bold">{'เปลี่ยนรหัสผ่าน'}</h1>
+        <IconLock size={22} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'เปลี่ยนรหัสผ่าน'}</h1>
       </div>
 
       {success && (
-        <div className="flex items-center gap-2 p-4 bg-[var(--hw-mint-bg)] border border-[var(--hw-green-dk)] rounded-[14px] mb-6 text-[var(--hw-green-dk)]">
+        <div className="flex items-center gap-2 p-4 bg-[var(--hw-accent-bg)] border border-[var(--hw-accent)] rounded-[14px] mb-6 text-[var(--hw-accent)]">
           <IconCheck size={18} />
           <span className="font-medium">{'เปลี่ยนรหัสผ่านสำเร็จ'}</span>
         </div>
@@ -78,8 +78,7 @@ export default function ChangePasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity"
-          style={{ background: 'var(--hw-primary)' }}
+          className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity"
         >
           {loading ? 'กำลังบันทึก...' : 'บันทึกรหัสผ่านใหม่'}
         </button>

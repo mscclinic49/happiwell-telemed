@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth-context'
 import { supabase } from '@/lib/supabase'
 import { bkkDate, when } from '@/lib/slots'
 import { useT } from '@/lib/lang'
+import { doctorInitials } from '@/lib/initials'
 import { ConsultChat } from '@/components/ConsultChat'
 
 type Role = 'patient' | 'doctor' | null
@@ -80,7 +81,7 @@ function DoctorVitalsPanel({ patientId }: { patientId: string }) {
       style={{ background: 'rgba(15,17,21,0.92)', borderRight: '1px solid rgba(255,255,255,0.08)' }}>
 
       {/* Patient header */}
-      <div className="px-4 py-3 border-b border-white/10" style={{ background: 'var(--hw-green)' }}>
+      <div className="px-4 py-3 border-b border-white/10" style={{ background: 'var(--hw-accent)' }}>
         <p className="text-xs text-white/70 font-medium uppercase tracking-wider">{'ผู้รับบริการ'}</p>
         <p className="text-sm font-bold text-white mt-0.5 leading-snug">{name}</p>
         {info && (
@@ -170,7 +171,7 @@ function DoctorStrip({ info }: { info: ApptInfo | null }) {
       {info.doctor.avatar_url ? (
         <Image src={info.doctor.avatar_url} alt="" width={48} height={48}
           className="rounded-full object-cover object-top flex-shrink-0" style={{ width: 48, height: 48 }} />
-      ) : <div className="w-12 h-12 rounded-full bg-[var(--hw-mint-bg)] flex-shrink-0" />}
+      ) : <div className="w-12 h-12 rounded-full hw-avatar-grad flex items-center justify-center text-sm flex-shrink-0">{doctorInitials(info.doctor.full_name)}</div>}
       <div className="min-w-0 flex-1">
         <div className="font-semibold truncate">{info.doctor.full_name}</div>
         <div className="text-sm text-[var(--muted)]">
@@ -348,7 +349,7 @@ export default function ConsultPage() {
   if (authLoading || status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-        <IconLoader2 size={28} className="animate-spin text-[var(--hw-green-dk)]" />
+        <IconLoader2 size={28} className="animate-spin text-[var(--hw-accent)]" />
       </div>
     )
   }
@@ -383,7 +384,7 @@ export default function ConsultPage() {
       {/* Patient: prepare + consent */}
       {status === 'consent' && (
         <PreCallShell back={back}>
-          <h1 className="font-display text-2xl font-semibold mb-4">{t('เตรียมเข้าห้องปรึกษา', 'Get ready to join')}</h1>
+          <h1 className="hw-title mb-4">{t('เตรียมเข้าห้องปรึกษา', 'Get ready to join')}</h1>
           <DoctorStrip info={info} />
           <ul className="space-y-3 mb-5">
             {[
@@ -392,7 +393,7 @@ export default function ConsultPage() {
               { Icon: IconWifi, text: t('อินเทอร์เน็ตเสถียร (แนะนำ Wi-Fi)', 'Stable internet (Wi-Fi recommended)') },
             ].map(({ Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-sm">
-                <span className="w-9 h-9 rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] flex items-center justify-center flex-shrink-0"><Icon size={18} /></span>
+                <span className="w-9 h-9 rounded-full bg-[var(--hw-accent-bg)] text-[var(--hw-accent)] flex items-center justify-center flex-shrink-0"><Icon size={18} /></span>
                 {text}
               </li>
             ))}
@@ -413,12 +414,12 @@ export default function ConsultPage() {
         <PreCallShell back={back}>
           <div className="text-center pt-6">
             <div className="relative w-24 h-24 mx-auto mb-6">
-              <span className="absolute inset-0 rounded-full bg-[var(--hw-green)]/20 animate-ping" />
-              <span className="relative w-24 h-24 rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] flex items-center justify-center">
+              <span className="absolute inset-0 rounded-full bg-[var(--hw-accent)]/20 animate-ping" />
+              <span className="relative w-24 h-24 rounded-full bg-[var(--hw-accent-bg)] text-[var(--hw-accent)] flex items-center justify-center">
                 <IconVideo size={38} />
               </span>
             </div>
-            <h1 className="font-display text-2xl font-semibold mb-2">{t('รอแพทย์เปิดห้อง', 'Waiting for the doctor')}</h1>
+            <h1 className="hw-title mb-2">{t('รอแพทย์เปิดห้อง', 'Waiting for the doctor')}</h1>
             <p className="text-sm text-[var(--muted)] mb-6">{t('เปิดหน้านี้ค้างไว้ได้เลย เมื่อแพทย์พร้อม ระบบจะพาเข้าห้องให้อัตโนมัติ', 'Keep this page open. You will join automatically when the doctor is ready.')}</p>
           </div>
           <DoctorStrip info={info} />
@@ -428,12 +429,12 @@ export default function ConsultPage() {
       {/* Doctor: identity verification */}
       {status === 'doctor-verify' && (
         <PreCallShell back={back}>
-          <h1 className="font-display text-2xl font-semibold mb-1">{'ยืนยันตัวตนคนไข้'}</h1>
+          <h1 className="hw-title mb-1">{'ยืนยันตัวตนคนไข้'}</h1>
           <p className="text-sm text-[var(--muted)] mb-5">{'ก่อนเริ่มการปรึกษา ตรวจว่าชื่อและหน้าตรงกับบัตรที่ลงทะเบียนไว้'}</p>
           <label className="flex items-start gap-3 cursor-pointer rounded-[14px] border border-[var(--border)] bg-[var(--card-bg)] p-4 mb-6">
             <input type="checkbox" checked={identityConfirmed}
               onChange={e => setIdentityConfirmed(e.target.checked)}
-              className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--hw-green-dk)]" />
+              className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--hw-accent)]" />
             <span className="text-sm">{'ข้าพเจ้าได้ตรวจสอบยืนยันตัวตนคนไข้แล้ว ข้อมูลตรงกับที่ลงทะเบียนไว้ในระบบ'}</span>
           </label>
           <div className="space-y-3">
@@ -477,10 +478,10 @@ export default function ConsultPage() {
       {status === 'ended' && (
         <PreCallShell back={back}>
           <div className="text-center pt-6">
-            <span className="w-20 h-20 rounded-full bg-[var(--hw-blue-bg)] text-[var(--hw-brand-blue)] flex items-center justify-center mx-auto mb-5">
+            <span className="w-20 h-20 rounded-full bg-[var(--hw-accent-bg)] text-[var(--hw-brand-blue)] flex items-center justify-center mx-auto mb-5">
               <IconPhoneOff size={34} />
             </span>
-            <h1 className="font-display text-2xl font-semibold mb-2">{t('ออกจากห้องปรึกษาแล้ว', 'You have left the call')}</h1>
+            <h1 className="hw-title mb-2">{t('ออกจากห้องปรึกษาแล้ว', 'You have left the call')}</h1>
             <p className="text-sm text-[var(--muted)] mb-6">
               {role === 'doctor' ? 'บันทึกการรักษาและออกใบสั่งยาได้ที่หน้านัดหมาย' : t('ใบสั่งยาและคำแนะนำจากแพทย์จะแสดงในแอปเมื่อแพทย์บันทึกเสร็จ', 'Your prescription will appear in the app once the doctor saves it')}
             </p>

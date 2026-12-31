@@ -44,7 +44,7 @@ export default function TermsPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-5 py-8 pb-12">
-      <h1 className="text-2xl font-bold mb-2">{'เงื่อนไขการใช้บริการ'}</h1>
+      <h1 className="hw-title mb-2">{'เงื่อนไขการใช้บริการ'}</h1>
       <p className="text-sm text-[var(--muted)] mb-8">
         {'ประกาศใช้วันที่ 1 มกราคม พ.ศ. 2567 (ฉบับล่าสุด)'}
       </p>

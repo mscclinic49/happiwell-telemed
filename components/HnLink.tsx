@@ -48,7 +48,7 @@ export function HnLink({ userId, hn, patientName, onSaved }: { userId: string; h
       {edit && (
         <form onSubmit={lookup} className="flex gap-2 mt-3">
           <input value={q} onChange={e => { setQ(e.target.value.replace(/\D/g, '').slice(0, 9)); setFound(null) }} inputMode="numeric" autoFocus aria-label="เลข HN" placeholder="เลข HN"
-            className="flex-1 min-w-0 h-10 px-3 text-sm rounded-[10px] border border-[var(--hw-field)] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]" />
+            className="flex-1 min-w-0 h-10 px-3 text-sm rounded-[10px] border border-[var(--hw-field)] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]" />
           <button disabled={!q || busy} className="h-10 px-4 rounded-full text-sm font-semibold border border-[var(--hw-field)] disabled:opacity-45">{'ค้นหา'}</button>
         </form>
       )}

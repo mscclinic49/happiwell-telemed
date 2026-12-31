@@ -91,7 +91,7 @@ function PrescriptionButtons({ appt, onUploaded }: { appt: Appt; onUploaded: () 
           title={!hasAny ? 'ยังไม่มีใบสั่งยา' : 'ดูใบสั่งยา'}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap
             disabled:opacity-40 disabled:cursor-not-allowed
-            enabled:border-[var(--hw-green)] enabled:text-[var(--hw-green)] enabled:hover:bg-[var(--hw-mint-bg)]
+            enabled:border-[var(--hw-accent)] enabled:text-[var(--hw-accent)] enabled:hover:bg-[var(--hw-accent-bg)]
             border-[var(--border)] text-[var(--muted)]">
           <IconEye size={12} />{'ดูใบสั่งยา'}
         </button>
@@ -101,7 +101,7 @@ function PrescriptionButtons({ appt, onUploaded }: { appt: Appt; onUploaded: () 
           <button
             onClick={() => router.push(`/admin/rx/${appt.hw_rx[0].id}/edit`)}
             title="แก้ไขรายละเอียดยา"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted)] hover:border-[var(--hw-green-dk)]/40 hover:text-[var(--foreground)] transition-colors whitespace-nowrap">
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--muted)] hover:border-[var(--hw-accent)]/40 hover:text-[var(--foreground)] transition-colors whitespace-nowrap">
             <IconEdit size={12} />{'แก้ไขใบสั่งยา'}
           </button>
         ) : (
@@ -111,7 +111,7 @@ function PrescriptionButtons({ appt, onUploaded }: { appt: Appt; onUploaded: () 
             title={!hasFile ? 'ยังไม่มีใบสั่งยา' : 'อัพโหลดใบสั่งยาใหม่'}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap
               disabled:opacity-40 disabled:cursor-not-allowed
-              enabled:border-[var(--border)] enabled:text-[var(--muted)] enabled:hover:border-[var(--hw-green-dk)]/40 enabled:hover:text-[var(--foreground)]">
+              enabled:border-[var(--border)] enabled:text-[var(--muted)] enabled:hover:border-[var(--hw-accent)]/40 enabled:hover:text-[var(--foreground)]">
             <IconEdit size={12} />{'แก้ไขใบสั่งยา'}
           </button>
         )}
@@ -141,10 +141,10 @@ const STATUS_LABEL: Record<string, string> = {
   pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'เสร็จสิ้น', cancelled: 'ยกเลิก',
 }
 const STATUS_COLOR: Record<string, string> = {
-  pending:   'bg-yellow-500/15 text-yellow-500',
-  confirmed: 'bg-blue-400/15 text-blue-400',
-  completed: 'bg-emerald-500/15 text-emerald-500',
-  cancelled: 'bg-red-500/15 text-red-400',
+  pending:   'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]',
+  confirmed: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]',
+  completed: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]',
+  cancelled: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]',
 }
 
 export default function AdminPrescriptionsPage() {
@@ -195,8 +195,8 @@ export default function AdminPrescriptionsPage() {
   return (
     <div className="max-w-5xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center gap-2 mb-5">
-        <IconPill size={20} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-lg font-bold">{'ใบสั่งยา'}</h1>
+        <IconPill size={20} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'ใบสั่งยา'}</h1>
       </div>
 
       {appts.length === 0 ? (
@@ -211,8 +211,8 @@ export default function AdminPrescriptionsPage() {
             return (
               <div key={a.id}
                 className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-4 py-3 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[var(--hw-green-dk)]/10 flex items-center justify-center flex-shrink-0">
-                  <IconUser size={16} className="text-[var(--hw-green-dk)]" />
+                <div className="w-9 h-9 rounded-full bg-[var(--hw-accent)]/10 flex items-center justify-center flex-shrink-0">
+                  <IconUser size={16} className="text-[var(--hw-accent)]" />
                 </div>
 
                 <div className="flex-1 min-w-0">

@@ -43,8 +43,8 @@ export default function DoctorsPage() {
   )
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-8">
-      <h1 className="text-xl font-bold mb-1">{'ทีมแพทย์'}</h1>
+    <div className="max-w-2xl lg:max-w-5xl mx-auto px-5 py-6 lg:py-8 pb-8">
+      <h1 className="hw-title mb-1">{'ทีมแพทย์'}</h1>
       <p className="text-sm text-[var(--muted)] mb-5">{'ข้อมูลแพทย์และตารางออกตรวจ'}</p>
 
       <div className="relative mb-5">
@@ -52,7 +52,7 @@ export default function DoctorsPage() {
         <input
           type="text" value={search} onChange={e => setSearch(e.target.value)}
           placeholder={'ค้นหาชื่อแพทย์ หรือสาขา...'}
-          className="w-full pl-9 pr-4 py-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]"
+          className="w-full pl-9 pr-4 py-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)]"
         />
       </div>
 
@@ -69,7 +69,7 @@ export default function DoctorsPage() {
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         {filtered.map(doc => <DoctorCard key={doc.id} doctor={doc} />)}
       </div>
     </div>

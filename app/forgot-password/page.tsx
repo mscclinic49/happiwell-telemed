@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
 
         {sent ? (
           <div className="text-center">
-            <div className="w-16 h-16 rounded-full bg-[var(--hw-mint-bg)] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-[var(--hw-accent-bg)] flex items-center justify-center mx-auto mb-4">
               <IconCircleCheck size={36} className="text-[var(--hw-brand-blue)]" />
             </div>
             <h2 className="text-lg font-bold mb-2">{'ส่งลิงก์แล้ว'}</h2>
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <>
-            <h1 className="font-display text-xl font-bold mb-2 text-center">{'ลืมรหัสผ่าน'}</h1>
+            <h1 className="hw-title mb-2 text-center">{'ลืมรหัสผ่าน'}</h1>
             <p className="text-sm text-[var(--muted)] text-center mb-6">
               {'กรอกอีเมลหรือ username ที่ลงทะเบียนไว้ ระบบจะส่งลิงก์รีเซ็ตให้ทางอีเมล'}
             </p>
@@ -114,7 +114,7 @@ export default function ForgotPasswordPage() {
 
               <button type="submit" disabled={loading || !identifier.trim()}
                 className="w-full py-3 rounded-full font-semibold text-white text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-                style={{ background: 'linear-gradient(120deg, var(--hw-brand-blue), var(--hw-brand-blue-dk))' }}>
+                style={{ background: 'var(--hw-grad)', borderRadius: 14, fontFamily: 'var(--font-kanit)' }}>
                 {loading ? 'กำลังส่ง...' : 'ส่งลิงก์รีเซ็ตรหัสผ่าน'}
               </button>
             </form>

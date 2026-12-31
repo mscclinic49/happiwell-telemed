@@ -22,45 +22,45 @@ type Pending  = { id: string }
 type AForm = 'dtx' | 'bp' | 'med' | 'vaccine' | 'lab' | null
 
 const MEAL: Record<string, string> = { fasting: 'อดอาหาร', before_meal: 'ก่อนอาหาร', after_meal: 'หลังอาหาร', bedtime: 'ก่อนนอน' }
-const dtxSt = (v: number) => v < 70 ? { l:'ต่ำ',   c:'text-[var(--hw-blue)]',    b:'bg-blue-50',               bd:'bg-blue-100 text-[var(--hw-blue)]'    }
-  : v <= 99  ? { l:'ปกติ',  c:'text-[var(--hw-green-dk)]',  b:'bg-[var(--hw-mint-bg)]',   bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]'  }
-  : v <= 125 ? { l:'ระวัง', c:'text-yellow-600',          b:'bg-yellow-50',             bd:'bg-yellow-100 text-yellow-700'                  }
+const dtxSt = (v: number) => v < 70 ? { l:'ต่ำ',   c:'text-[var(--hw-accent)]',    b:'bg-[var(--hw-accent-bg)]',               bd:'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]'    }
+  : v <= 99  ? { l:'ปกติ',  c:'text-[var(--hw-ok)]',  b:'bg-[var(--hw-ok-bg)]',   bd:'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]'  }
+  : v <= 125 ? { l:'ระวัง', c:'text-[var(--hw-warn)]',          b:'bg-[var(--hw-warn-bg)]',             bd:'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]'                  }
   :            { l:'สูง',   c:'text-red-600',             b:'bg-red-50',                bd:'bg-red-100 text-red-700'                        }
-const bpSt  = (s: number) => s < 90 ? { l:'ต่ำ',   c:'text-[var(--hw-blue)]',    b:'bg-blue-50',               bd:'bg-blue-100 text-[var(--hw-blue)]'    }
-  : s <= 120 ? { l:'ปกติ',  c:'text-[var(--hw-green-dk)]',  b:'bg-[var(--hw-mint-bg)]',   bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]'  }
-  : s <= 139 ? { l:'ระวัง', c:'text-yellow-600',          b:'bg-yellow-50',             bd:'bg-yellow-100 text-yellow-700'                  }
+const bpSt  = (s: number) => s < 90 ? { l:'ต่ำ',   c:'text-[var(--hw-accent)]',    b:'bg-[var(--hw-accent-bg)]',               bd:'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]'    }
+  : s <= 120 ? { l:'ปกติ',  c:'text-[var(--hw-ok)]',  b:'bg-[var(--hw-ok-bg)]',   bd:'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]'  }
+  : s <= 139 ? { l:'ระวัง', c:'text-[var(--hw-warn)]',          b:'bg-[var(--hw-warn-bg)]',             bd:'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]'                  }
   :            { l:'สูง',   c:'text-red-600',             b:'bg-red-50',                bd:'bg-red-100 text-red-700'                        }
-const labSt = { normal: { l:'ปกติ',    c:'text-[var(--hw-green-dk)]', dot:'bg-[var(--hw-green)]', bd:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' },
-                warning: { l:'ระวัง',   c:'text-yellow-600',        dot:'bg-yellow-400',        bd:'bg-yellow-100 text-yellow-700'                  },
+const labSt = { normal: { l:'ปกติ',    c:'text-[var(--hw-ok)]', dot:'bg-[var(--hw-ok)]', bd:'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' },
+                warning: { l:'ระวัง',   c:'text-[var(--hw-warn)]',        dot:'bg-[var(--hw-orange)]',        bd:'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]'                  },
                 critical:{ l:'ผิดปกติ', c:'text-red-600',           dot:'bg-red-400',           bd:'bg-red-100 text-red-700'                        } }
 const trend = (cur: number, prev: number) => {
   const d = cur - prev
   if (Math.abs(d) < 1) return { Icon: IconMinus, c: 'text-[var(--muted)]', t: '' }
-  return d > 0 ? { Icon: IconTrendingUp, c: 'text-red-400', t: '+' + d.toFixed(0) } : { Icon: IconTrendingDown, c: 'text-[var(--hw-green-dk)]', t: d.toFixed(0) }
+  return d > 0 ? { Icon: IconTrendingUp, c: 'text-red-400', t: '+' + d.toFixed(0) } : { Icon: IconTrendingDown, c: 'text-[var(--hw-accent)]', t: d.toFixed(0) }
 }
 
-const ic = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green)]'
+const ic = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]'
 const lc = 'text-xs text-[var(--muted)] mb-1.5 block font-medium'
 const now16 = () => new Date().toISOString().slice(0, 16)
 const today0 = () => new Date().toISOString().slice(0, 10)
 
-function SectionHead({ title, href, fKey, label, color, pendingN = 0, active, toggle }: {
-  title: string; href: string; fKey: AForm; label: string; color: string
+function SectionHead({ title, href, fKey, label, pendingN = 0, active, toggle }: {
+  title: string; href: string; fKey: AForm; label: string
   pendingN?: number; active: AForm; toggle: (k: AForm) => void
 }) {
   return (
     <div className="flex items-center justify-between mb-3">
       <div className="flex items-center gap-2">
-        <h2 className="font-semibold text-sm">{title}</h2>
-        {pendingN > 0 && <span className="text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-full flex items-center gap-1"><IconClock size={10}/>{pendingN}</span>}
+        <h2 className="font-semibold text-base">{title}</h2>
+        {pendingN > 0 && <span className="text-xs bg-[var(--hw-warn-bg)] text-[var(--hw-warn)] px-1.5 py-0.5 rounded-full flex items-center gap-1"><IconClock size={10}/>{pendingN}</span>}
       </div>
       <div className="flex items-center gap-2">
         <button onClick={() => toggle(fKey)}
-          className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-full text-white font-medium transition-opacity"
-          style={{ background: color, opacity: active === fKey ? 0.7 : 1 }}>
+          className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-full bg-[var(--hw-primary)] text-[var(--hw-on-primary)] font-medium transition-opacity"
+          style={{ opacity: active === fKey ? 0.7 : 1 }}>
           <IconPlus size={12}/>{label}
         </button>
-        <Link href={href} className="flex items-center text-xs text-[var(--muted)] hover:text-[var(--hw-green)]">{'ประวัติ'}<IconChevronRight size={12}/></Link>
+        <Link href={href} className="flex items-center text-xs text-[var(--muted)] hover:text-[var(--hw-accent)]">{'ประวัติ'}<IconChevronRight size={12}/></Link>
       </div>
     </div>
   )
@@ -197,7 +197,7 @@ export default function HealthBookDashboard() {
   }
   if (authLoading || loading) return (
     <div className="h-full flex items-center justify-center">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin"/>
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin"/>
     </div>
   )
 
@@ -210,21 +210,21 @@ export default function HealthBookDashboard() {
     ? vitalSnap.weight_kg / ((vitalSnap.height_cm / 100) ** 2)
     : null
   const bmiSt = bmiVal == null ? null
-    : bmiVal < 18.5 ? { l: 'น้ำหนักน้อย', c: 'text-[var(--hw-blue)]',   b: 'bg-blue-50' }
-    : bmiVal < 23   ? { l: 'ปกติ',          c: 'text-[var(--hw-green-dk)]',  b: 'bg-[var(--hw-mint-bg)]' }
-    : bmiVal < 27.5 ? { l: 'น้ำหนักเกิน',  c: 'text-yellow-600',         b: 'bg-yellow-50' }
+    : bmiVal < 18.5 ? { l: 'น้ำหนักน้อย', c: 'text-[var(--hw-accent)]',   b: 'bg-[var(--hw-accent-bg)]' }
+    : bmiVal < 23   ? { l: 'ปกติ',          c: 'text-[var(--hw-ok)]',  b: 'bg-[var(--hw-ok-bg)]' }
+    : bmiVal < 27.5 ? { l: 'น้ำหนักเกิน',  c: 'text-[var(--hw-warn)]',         b: 'bg-[var(--hw-warn-bg)]' }
     :                 { l: 'อ้วน',           c: 'text-red-600',            b: 'bg-red-50' }
 
   const saveBtnClass = 'flex-1 text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50'
   const cancelBtnClass = 'flex-1 border border-[var(--border)] rounded-full py-2.5 text-xs text-[var(--muted)]'
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-6 pb-10 space-y-6">
-      <h1 className="text-xl font-bold">{'สมุดสุขภาพ'}</h1>
+    <div className="max-w-lg lg:max-w-5xl mx-auto px-5 py-6 lg:py-8 pb-10 grid gap-6 lg:grid-cols-2 lg:gap-x-8 items-start">
+      <h1 className="hw-title lg:col-span-2">{'สมุดสุขภาพ'}</h1>
 
       {/* ── ค่าน้ำตาล ── */}
       <section>
-        <SectionHead title="ค่าน้ำตาล" href="/health-book/record" fKey="dtx" label="บันทึก" color="var(--hw-orange)" active={aForm} toggle={toggle}/>
+        <SectionHead title="ค่าน้ำตาล" href="/health-book/record" fKey="dtx" label="บันทึก" active={aForm} toggle={toggle}/>
         {aForm === 'dtx' && (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 mb-3 space-y-3">
             <div><label className={lc}>ค่าน้ำตาล (mg/dL) *</label><input type="number" value={dtxF.value} onChange={e => setDtxF({...dtxF, value: e.target.value})} placeholder="เช่น 95" className={ic}/></div>
@@ -235,7 +235,7 @@ export default function HealthBookDashboard() {
             <div><label className={lc}>วันและเวลา</label><input type="datetime-local" value={dtxF.at} onChange={e => setDtxF({...dtxF, at: e.target.value})} className={ic}/></div>
             <div className="flex gap-3">
               <button onClick={() => setAForm(null)} className={cancelBtnClass}>ยกเลิก</button>
-              <button onClick={sdtx} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-orange)' }}>{saving ? 'กำลังบันทึก...' : 'บันทึก'}</button>
+              <button onClick={sdtx} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-primary)' }}>{saving ? 'กำลังบันทึก...' : 'บันทึก'}</button>
             </div>
           </div>
         )}
@@ -255,7 +255,7 @@ export default function HealthBookDashboard() {
 
       {/* ── ความดัน ── */}
       <section>
-        <SectionHead title="ความดันโลหิต" href="/health-book/record" fKey="bp" label="บันทึก" color="var(--hw-blue)" active={aForm} toggle={toggle}/>
+        <SectionHead title="ความดันโลหิต" href="/health-book/record" fKey="bp" label="บันทึก" active={aForm} toggle={toggle}/>
         {aForm === 'bp' && (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 mb-3 space-y-3">
             <div><label className={lc}>ค่าบน (mmHg) *</label><input type="number" value={bpF.sys} onChange={e => setBpF({...bpF, sys: e.target.value})} placeholder="เช่น 120" className={ic}/></div>
@@ -264,7 +264,7 @@ export default function HealthBookDashboard() {
             <div><label className={lc}>วันและเวลา</label><input type="datetime-local" value={bpF.at} onChange={e => setBpF({...bpF, at: e.target.value})} className={ic}/></div>
             <div className="flex gap-3">
               <button onClick={() => setAForm(null)} className={cancelBtnClass}>ยกเลิก</button>
-              <button onClick={sbp} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-blue)' }}>{saving ? 'กำลังบันทึก...' : 'บันทึก'}</button>
+              <button onClick={sbp} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-primary)' }}>{saving ? 'กำลังบันทึก...' : 'บันทึก'}</button>
             </div>
           </div>
         )}
@@ -289,7 +289,7 @@ export default function HealthBookDashboard() {
       {vitalSnap && (
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-sm">{'BMI & ข้อมูลสุขภาพ'}</h2>
+            <h2 className="font-semibold text-base">{'BMI & ข้อมูลสุขภาพ'}</h2>
             <span className="text-xs text-[var(--muted)]">
               {thDate(vitalSnap.recorded_at)}
             </span>
@@ -309,19 +309,19 @@ export default function HealthBookDashboard() {
             {vitalSnap.spo2 != null && (
               <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-3 py-3 text-center">
                 <p className="text-xs text-[var(--muted)] mb-1">{'SpO₂'}</p>
-                <p className="text-xl font-bold text-[var(--hw-blue)]">{vitalSnap.spo2}<span className="text-xs font-normal text-[var(--muted)]"> %</span></p>
+                <p className="text-xl font-bold">{vitalSnap.spo2}<span className="text-xs font-normal text-[var(--muted)]"> %</span></p>
               </div>
             )}
             {vitalSnap.temperature != null && (
               <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-3 py-3 text-center">
                 <p className="text-xs text-[var(--muted)] mb-1">{'อุณหภูมิ'}</p>
-                <p className="text-xl font-bold text-[var(--hw-orange)]">{vitalSnap.temperature}<span className="text-xs font-normal text-[var(--muted)]"> °C</span></p>
+                <p className="text-xl font-bold">{vitalSnap.temperature}<span className="text-xs font-normal text-[var(--muted)]"> °C</span></p>
               </div>
             )}
             {vitalSnap.pulse != null && (
               <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-3 py-3 text-center">
                 <p className="text-xs text-[var(--muted)] mb-1">{'ชีพจร'}</p>
-                <p className="text-xl font-bold text-[var(--hw-green-dk)]">{vitalSnap.pulse}<span className="text-xs font-normal text-[var(--muted)]"> bpm</span></p>
+                <p className="text-xl font-bold">{vitalSnap.pulse}<span className="text-xs font-normal text-[var(--muted)]"> bpm</span></p>
               </div>
             )}
           </div>
@@ -330,17 +330,17 @@ export default function HealthBookDashboard() {
 
       {/* ── ยา ── */}
       <section>
-        <SectionHead title="ยาที่ต้องกิน" href="/health-book/meds" fKey="med" label="เพิ่มยา" color="var(--hw-orange)" pendingN={medPend.length} active={aForm} toggle={toggle}/>
+        <SectionHead title="ยาที่ต้องกิน" href="/health-book/meds" fKey="med" label="เพิ่มยา" pendingN={medPend.length} active={aForm} toggle={toggle}/>
         {aForm === 'med' && (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 mb-3 space-y-3">
-            <p className="text-xs text-yellow-600">⏳ รอการยืนยันจากคลินิกก่อนแสดงผล</p>
+            <p className="text-xs text-[var(--hw-warn)]">⏳ รอการยืนยันจากคลินิกก่อนแสดงผล</p>
             <div><label className={lc}>ชื่อยา *</label><input value={medF.name} onChange={e => setMedF({...medF, name: e.target.value})} placeholder="เช่น Metformin 500mg" className={ic}/></div>
             <div><label className={lc}>ขนาดยา</label><input value={medF.dosage} onChange={e => setMedF({...medF, dosage: e.target.value})} placeholder="เช่น 500mg" className={ic}/></div>
             <div><label className={lc}>ความถี่</label><input value={medF.freq} onChange={e => setMedF({...medF, freq: e.target.value})} placeholder="เช่น วันละ 2 ครั้ง" className={ic}/></div>
-            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={medF.reminder} onChange={e => setMedF({...medF, reminder: e.target.checked})} className="w-4 h-4 accent-[var(--hw-green)]"/><span className="text-xs text-[var(--muted)]">เปิดแจ้งเตือน</span></label>
+            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={medF.reminder} onChange={e => setMedF({...medF, reminder: e.target.checked})} className="w-4 h-4 accent-[var(--hw-accent)]"/><span className="text-xs text-[var(--muted)]">เปิดแจ้งเตือน</span></label>
             <div className="flex gap-3">
               <button onClick={() => setAForm(null)} className={cancelBtnClass}>ยกเลิก</button>
-              <button onClick={smed} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-orange)' }}>{saving ? 'กำลังบันทึก...' : 'ส่งเพื่อยืนยัน'}</button>
+              <button onClick={smed} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-primary)' }}>{saving ? 'กำลังบันทึก...' : 'ส่งเพื่อยืนยัน'}</button>
             </div>
           </div>
         )}
@@ -353,7 +353,7 @@ export default function HealthBookDashboard() {
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm font-semibold truncate">{m.name}</p>
                     {m.reminder_enabled ? <IconBell size={13} className="text-[var(--hw-orange)] flex-shrink-0"/> : <IconBellOff size={13} className="text-[var(--muted)] flex-shrink-0"/>}
-                    {m.source === 'clinic' && <span className="text-xs bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] px-1.5 py-0.5 rounded-full">คลินิก</span>}
+                    {m.source === 'clinic' && <span className="text-xs bg-[var(--hw-accent-bg)] text-[var(--hw-accent)] px-1.5 py-0.5 rounded-full">คลินิก</span>}
                   </div>
                   <p className="text-xs text-[var(--muted)]">{[m.dosage, m.frequency].filter(Boolean).join(' · ')}</p>
                 </div>
@@ -366,10 +366,10 @@ export default function HealthBookDashboard() {
 
       {/* ── วัคซีน ── */}
       <section>
-        <SectionHead title="วัคซีน" href="/health-book/meds" fKey="vaccine" label="บันทึก" color="var(--hw-blue)" pendingN={vacPend.length} active={aForm} toggle={toggle}/>
+        <SectionHead title="วัคซีน" href="/health-book/meds" fKey="vaccine" label="บันทึก" pendingN={vacPend.length} active={aForm} toggle={toggle}/>
         {aForm === 'vaccine' && (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 mb-3 space-y-3">
-            <p className="text-xs text-yellow-600">⏳ รอการยืนยันจากคลินิกก่อนแสดงผล</p>
+            <p className="text-xs text-[var(--hw-warn)]">⏳ รอการยืนยันจากคลินิกก่อนแสดงผล</p>
             <div><label className={lc}>ชื่อวัคซีน *</label><input value={vacF.name} onChange={e => setVacF({...vacF, name: e.target.value})} placeholder="เช่น COVID-19" className={ic}/></div>
             <div><label className={lc}>เข็มที่</label><input type="number" value={vacF.dose} onChange={e => setVacF({...vacF, dose: e.target.value})} className={ic}/></div>
             <div><label className={lc}>วันที่ฉีด *</label><input type="date" value={vacF.date} onChange={e => setVacF({...vacF, date: e.target.value})} className={ic}/></div>
@@ -377,7 +377,7 @@ export default function HealthBookDashboard() {
             <div><label className={lc}>กำหนดครั้งถัดไป</label><input type="date" value={vacF.next} onChange={e => setVacF({...vacF, next: e.target.value})} className={ic}/></div>
             <div className="flex gap-3">
               <button onClick={() => setAForm(null)} className={cancelBtnClass}>ยกเลิก</button>
-              <button onClick={svac} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-blue)' }}>{saving ? 'กำลังบันทึก...' : 'ส่งเพื่อยืนยัน'}</button>
+              <button onClick={svac} disabled={saving} className={saveBtnClass} style={{ background: 'var(--hw-primary)' }}>{saving ? 'กำลังบันทึก...' : 'ส่งเพื่อยืนยัน'}</button>
             </div>
           </div>
         )}
@@ -390,7 +390,7 @@ export default function HealthBookDashboard() {
                 <div key={v.id} className={"bg-[var(--card-bg)] border rounded-[14px] px-4 py-3 " + (od ? 'border-red-200' : 'border-[var(--border)]')}>
                   <p className="text-sm font-semibold">{v.vaccine_name} <span className="text-xs font-normal text-[var(--muted)]">เข็มที่ {v.dose_number}</span></p>
                   <p className="text-xs text-[var(--muted)]">{thDate(v.vaccinated_date)}{v.hospital ? ' · ' + v.hospital : ''}</p>
-                  {v.next_due_date && <p className={"text-xs mt-0.5 " + (od ? 'text-red-500' : ds ? 'text-yellow-600' : 'text-[var(--hw-green-dk)]')}>{od ? '⚠️ เลยกำหนด' : '📅 ครั้งถัดไป'}: {thDate(v.next_due_date)}</p>}
+                  {v.next_due_date && <p className={"text-xs mt-0.5 " + (od ? 'text-red-500' : ds ? 'text-[var(--hw-warn)]' : 'text-[var(--hw-accent)]')}>{od ? '⚠️ เลยกำหนด' : '📅 ครั้งถัดไป'}: {thDate(v.next_due_date)}</p>}
                 </div>
               )
             })}
@@ -400,10 +400,10 @@ export default function HealthBookDashboard() {
 
       {/* ── ผลตรวจ ── */}
       <section>
-        <SectionHead title="ผลตรวจเลือด" href="/health-book/lab" fKey="lab" label="เพิ่มผล" color="var(--hw-green)" pendingN={labPend} active={aForm} toggle={toggle}/>
+        <SectionHead title="ผลตรวจเลือด" href="/health-book/lab" fKey="lab" label="เพิ่มผล" pendingN={labPend} active={aForm} toggle={toggle}/>
         {aForm === 'lab' && (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 mb-3 space-y-3">
-            <p className="text-xs text-yellow-600">⏳ รอการยืนยันจากคลินิกก่อนแสดงผล</p>
+            <p className="text-xs text-[var(--hw-warn)]">⏳ รอการยืนยันจากคลินิกก่อนแสดงผล</p>
             {/* Mode toggle */}
             <div className="flex rounded-[10px] border border-[var(--border)] overflow-hidden">
               <button onClick={() => setLabMode('file')}
@@ -420,11 +420,11 @@ export default function HealthBookDashboard() {
             {labMode === 'file' ? (
               <div>
                 <label className={lc}>ไฟล์ผลตรวจ * (PDF / รูปภาพ)</label>
-                <label className={"flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-[10px] py-6 cursor-pointer transition-colors " + (labFile ? 'border-[var(--hw-green)] bg-[var(--hw-mint-bg)]' : 'border-[var(--border)] hover:border-[var(--hw-green)]')}>
+                <label className={"flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-[10px] py-6 cursor-pointer transition-colors " + (labFile ? 'border-[var(--hw-accent)] bg-[var(--hw-accent-bg)]' : 'border-[var(--border)] hover:border-[var(--hw-accent)]')}>
                   <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
                     onChange={e => setLabFile(e.target.files?.[0] ?? null)} />
                   {labFile
-                    ? <><span className="text-2xl">📄</span><span className="text-xs font-medium text-[var(--hw-green-dk)] text-center px-2 break-all">{labFile.name}</span><span className="text-xs text-[var(--muted)]">แตะเพื่อเปลี่ยนไฟล์</span></>
+                    ? <><span className="text-2xl">📄</span><span className="text-xs font-medium text-[var(--hw-accent)] text-center px-2 break-all">{labFile.name}</span><span className="text-xs text-[var(--muted)]">แตะเพื่อเปลี่ยนไฟล์</span></>
                     : <><span className="text-2xl">📂</span><span className="text-xs text-[var(--muted)]">แตะเพื่อเลือกไฟล์</span></>}
                 </label>
               </div>
@@ -444,7 +444,7 @@ export default function HealthBookDashboard() {
             <div className="flex gap-3">
               <button onClick={() => { setAForm(null); setLabFile(null) }} className={cancelBtnClass}>ยกเลิก</button>
               <button onClick={slab} disabled={saving || (labMode === 'file' && !labFile) || (labMode === 'manual' && !labF.test)}
-                className={saveBtnClass} style={{ background: 'var(--hw-green)' }}>
+                className={saveBtnClass} style={{ background: 'var(--hw-primary)' }}>
                 {saving ? 'กำลังอัพโหลด...' : 'ส่งเพื่อยืนยัน'}
               </button>
             </div>
@@ -473,8 +473,8 @@ export default function HealthBookDashboard() {
       {/* ── ประวัติการรักษา (read-only, auto from clinic) ── */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-sm">{'ประวัติการรักษา'}</h2>
-          <Link href="/history" className="flex items-center text-xs text-[var(--muted)] hover:text-[var(--hw-green)]">{'ทั้งหมด'}<IconChevronRight size={12}/></Link>
+          <h2 className="font-semibold text-base">{'ประวัติการรักษา'}</h2>
+          <Link href="/history" className="flex items-center text-xs text-[var(--muted)] hover:text-[var(--hw-accent)]">{'ทั้งหมด'}<IconChevronRight size={12}/></Link>
         </div>
         {visitList.length > 0 ? (
           <div className="space-y-2">

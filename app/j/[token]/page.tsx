@@ -66,31 +66,31 @@ export default function JoinPage() {
         {loadError ? (
           <div role="alert">
             <IconAlertTriangle size={40} className="text-[var(--hw-orange)] mb-3" />
-            <h1 className="font-display text-2xl font-semibold mb-2">{t('เปิดลิงก์ไม่ได้', 'This link cannot be opened')}</h1>
+            <h1 className="hw-title mb-2">{t('เปิดลิงก์ไม่ได้', 'This link cannot be opened')}</h1>
             <p className="text-sm text-[var(--muted)] mb-6">{t(`${loadError} หากยังต้องการปรึกษาแพทย์ กรุณาทักแชทคลินิกทาง LINE`, 'The link is invalid or has expired. If you still need to see a doctor, please message the clinic on LINE.')}</p>
             <a href="https://line.me/R/ti/p/@p49clinic" className="inline-block px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-[#06C755]">{t('แชทกับคลินิกทาง LINE', 'Chat with the clinic on LINE')}</a>
           </div>
         ) : !info ? (
-          <IconLoader2 size={28} className="animate-spin text-[var(--hw-green-dk)]" />
+          <IconLoader2 size={28} className="animate-spin text-[var(--hw-accent)]" />
         ) : info.status === 'cancelled' ? (
           <div>
-            <h1 className="font-display text-2xl font-semibold mb-2">{t('นัดนี้ถูกยกเลิกแล้ว', 'This appointment was cancelled')}</h1>
+            <h1 className="hw-title mb-2">{t('นัดนี้ถูกยกเลิกแล้ว', 'This appointment was cancelled')}</h1>
             <p className="text-sm text-[var(--muted)]">{t('หากต้องการนัดใหม่ ทักแชทคลินิกทาง LINE @p49clinic ได้เลย', 'To book again, message the clinic on LINE @p49clinic')}</p>
           </div>
         ) : (
           <form onSubmit={enter}>
-            <h1 className="font-display text-[1.7rem] font-semibold leading-tight mb-1">{t('ห้องปรึกษาแพทย์ออนไลน์', 'Online doctor consultation')}</h1>
+            <h1 className="hw-title mb-1">{t('ห้องปรึกษาแพทย์ออนไลน์', 'Online doctor consultation')}</h1>
             <p className="text-sm text-[var(--muted)] mb-6">{t(`สำหรับ ${info.patient}`, `For ${info.patient}`)}</p>
 
             <div className="flex items-center gap-4 rounded-[18px] border border-[var(--border)] bg-[var(--card-bg)] p-5 mb-6">
               {info.doctor?.avatar_url ? (
                 <Image src={info.doctor.avatar_url} alt="" width={56} height={56}
                   className="rounded-full object-cover object-top flex-shrink-0" style={{ width: 56, height: 56 }} />
-              ) : <div className="w-14 h-14 rounded-full bg-[var(--hw-mint-bg)] flex-shrink-0" />}
+              ) : <div className="w-14 h-14 rounded-full bg-[var(--hw-accent-bg)] flex-shrink-0" />}
               <div className="min-w-0">
                 <div className="font-semibold truncate">{info.doctor?.full_name ?? 'แพทย์'}</div>
                 <div className="text-sm text-[var(--muted)]">{info.doctor?.specialty}</div>
-                <div className="font-display text-lg font-semibold mt-1 text-[var(--hw-green-dk)]">
+                <div className="font-display text-lg font-semibold mt-1 text-[var(--hw-accent)]">
                   {when(date!, info.scheduled_at, lang)}
                 </div>
               </div>
@@ -100,13 +100,13 @@ export default function JoinPage() {
               <div className="mb-5">
                 <label htmlFor="dob" className="block text-sm font-semibold mb-1.5">{t('ยืนยันตัวตน: วันเกิดของคุณ', 'Confirm your identity: date of birth')}</label>
                 <input id="dob" type="date" required value={dob} onChange={e => setDob(e.target.value)}
-                  className="w-full px-4 py-3 rounded-[12px] border border-[var(--border)] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]" />
+                  className="w-full px-4 py-3 rounded-[12px] border border-[var(--border)] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]" />
               </div>
             )}
 
             <label className="flex items-start gap-3 rounded-[14px] bg-[var(--hw-peach-bg)] p-4 mb-6 cursor-pointer text-sm">
               <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}
-                className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--hw-green-dk)]" />
+                className="mt-0.5 w-5 h-5 flex-shrink-0 accent-[var(--hw-accent)]" />
               <span>
                 <IconLock size={14} className="inline -mt-0.5 mr-1 text-[var(--hw-orange)]" />
                 {t('ยินยอมให้คลินิกเก็บข้อมูลสุขภาพและบันทึกการปรึกษาเป็นเวชระเบียน ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล ', 'I agree that the clinic may keep my health information and record this consultation in my medical record, under the Thai Personal Data Protection Act (PDPA). ')}

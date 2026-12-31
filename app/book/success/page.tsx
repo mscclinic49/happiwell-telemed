@@ -44,7 +44,7 @@ function SuccessContent() {
     return (
       <div className="max-w-md mx-auto px-5 py-16 text-center">
         <p className="text-sm text-[var(--muted)] mb-4">{'ไม่พบข้อมูลนัดหมาย'}</p>
-        <Link href="/" className="text-sm font-semibold text-[var(--hw-green-dk)]">{'กลับหน้าหลัก'}</Link>
+        <Link href="/" className="text-sm font-semibold text-[var(--hw-accent)]">{'กลับหน้าหลัก'}</Link>
       </div>
     )
   }
@@ -53,8 +53,8 @@ function SuccessContent() {
   return (
     <div className="max-w-md mx-auto px-5 py-8 pb-12">
       <div className="flex items-center gap-2.5 mb-1">
-        <IconCircleCheckFilled size={28} className="text-[var(--hw-green-dk)]" />
-        <h1 className="font-display text-2xl font-semibold">{'นัดหมายเรียบร้อย'}</h1>
+        <IconCircleCheckFilled size={28} className="text-[var(--hw-ok)]" />
+        <h1 className="hw-title">{'นัดหมายเรียบร้อย'}</h1>
       </div>
       <p className="text-sm text-[var(--muted)] mb-6">
         {`ปุ่มเข้าห้องปรึกษาจะเปิดให้กด ${JOIN_EARLY_MINUTES} นาทีก่อนเวลานัด ที่หน้าหลักของคุณ`}
@@ -62,7 +62,7 @@ function SuccessContent() {
 
       <AppointmentTicket appt={appt}>
         <a href={googleCalendarUrl(appt)} target="_blank" rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full text-sm font-semibold border border-[var(--border)] hover:border-[var(--hw-green-dk)] transition-colors">
+          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full text-sm font-semibold border border-[var(--border)] hover:border-[var(--hw-accent)] transition-colors">
           <IconCalendarPlus size={17} />{'เพิ่มลงปฏิทิน Google'}
         </a>
       </AppointmentTicket>

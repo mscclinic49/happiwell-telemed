@@ -15,10 +15,10 @@ const sb = createBrowserClient(
 )
 
 const STATUS_COLOR: Record<string, string> = {
-  pending:   'bg-yellow-500/15 text-yellow-500',
-  confirmed: 'bg-blue-400/15 text-blue-400',
-  completed: 'bg-emerald-500/15 text-emerald-500',
-  cancelled: 'bg-red-500/15 text-red-400',
+  pending:   'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]',
+  confirmed: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]',
+  completed: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]',
+  cancelled: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]',
 }
 const STATUS_LABEL: Record<string, string> = {
   pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'เสร็จสิ้น', cancelled: 'ยกเลิก',
@@ -72,23 +72,24 @@ export default function DoctorDashboard() {
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
     </div>
   )
 
   return (
     <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
-      <h1 className="text-xl font-bold mb-1">{'ภาพรวม'}</h1>
-      <p className="text-sm text-[var(--muted)] mb-6">
-        {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-      </p>
+      <section className="hw-hero rounded-[24px] px-6 py-6 md:px-8 md:py-7 mb-5">
+        <p className="text-sm opacity-85">{new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <h1 className="hw-title mt-1">{counts.today > 0 ? `วันนี้มีนัด ${counts.today} ราย` : 'วันนี้ยังไม่มีนัด'}</h1>
+        <p className="text-sm opacity-85 mt-1">{'คนไข้ที่นัดคุณหมอวันนี้'}</p>
+      </section>
 
       {/* Stat cards */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         {[
-          { icon: <IconCalendarClock size={20} className="text-[var(--hw-green-dk)]" />, iconBg: 'bg-[var(--hw-green-dk)]/15', label: 'นัดวันนี้', value: counts.today, href: '/doctor/appointments' },
-          { icon: <IconUserCheck size={20} className="text-yellow-500" />, iconBg: 'bg-yellow-500/15', label: 'รอยืนยัน', value: counts.pending, href: '/doctor/appointments' },
-          { icon: <IconPill size={20} className="text-blue-400" />, iconBg: 'bg-blue-400/15', label: 'ตรวจแล้ว', value: counts.done, href: '/doctor/rx' },
+          { icon: <IconCalendarClock size={20} className="text-[var(--hw-accent)]" />, iconBg: 'bg-[var(--hw-accent)]/15', label: 'นัดวันนี้', value: counts.today, href: '/doctor/appointments' },
+          { icon: <IconUserCheck size={20} className="text-[var(--hw-warn)]" />, iconBg: 'bg-[var(--hw-warn-bg)]', label: 'รอยืนยัน', value: counts.pending, href: '/doctor/appointments' },
+          { icon: <IconPill size={20} className="text-[var(--hw-accent)]" />, iconBg: 'bg-[var(--hw-accent-bg)]', label: 'ตรวจแล้ว', value: counts.done, href: '/doctor/rx' },
         ].map(c => (
           <Link key={c.label} href={c.href}
             className="rounded-[14px] p-4 bg-[var(--card-bg)] border border-[var(--border)] flex items-start gap-3 hover:opacity-80 transition-opacity">
@@ -96,7 +97,7 @@ export default function DoctorDashboard() {
               {c.icon}
             </div>
             <div>
-              <div className="text-2xl font-bold text-[var(--foreground)]">{c.value}</div>
+              <div className="font-display text-3xl font-semibold leading-none text-[var(--foreground)]">{c.value}</div>
               <div className="text-xs text-[var(--muted)] mt-0.5">{c.label}</div>
             </div>
           </Link>
@@ -106,8 +107,8 @@ export default function DoctorDashboard() {
       {/* Today's appointments */}
       <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-sm">{'นัดหมายวันนี้'}</h2>
-          <Link href="/doctor/appointments" className="text-xs text-[var(--hw-green-dk)] font-medium flex items-center gap-0.5">
+          <h2 className="font-semibold text-base">{'นัดหมายวันนี้'}</h2>
+          <Link href="/doctor/appointments" className="text-xs text-[var(--hw-accent)] font-medium flex items-center gap-0.5">
             {'ดูทั้งหมด'}<IconChevronRight size={13} />
           </Link>
         </div>
@@ -124,7 +125,7 @@ export default function DoctorDashboard() {
               const name = a.hw_users?.full_name || a.hw_users?.first_name || '—'
               return (
                 <Link key={a.id} href={`/doctor/appointments/${a.id}`}
-                  className="flex items-center gap-3 py-2.5 px-3 rounded-[10px] hover:bg-[var(--hw-green-dk)]/5 transition-colors border border-transparent hover:border-[var(--border)]">
+                  className="flex items-center gap-3 py-2.5 px-3 rounded-[10px] hover:bg-[var(--hw-accent)]/5 transition-colors border border-transparent hover:border-[var(--border)]">
                   <div className="text-xs tabular-nums text-[var(--muted)] w-12 flex-shrink-0">
                     {thTime(dt)}
                   </div>

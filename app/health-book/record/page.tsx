@@ -25,16 +25,16 @@ type Bp = { id: string; systolic: number; diastolic: number; pulse: number | nul
 type Hist = { id: string; hospital: string; visit_date: string; doctor: string | null; chief_complaint: string | null; diagnosis: string | null; treatment: string | null; follow_up_date: string | null; status: string }
 
 const getDtxStatus = (v: number) => {
-  if (v < 70)  return { label: 'ต่ำ',   color: 'text-[var(--hw-blue)]',   bg: 'bg-[var(--hw-blue-bg)]'  }
-  if (v <= 99) return { label: 'ปกติ',  color: 'text-[var(--hw-green-dk)]',  bg: 'bg-[var(--hw-mint-bg)]'  }
-  if (v <= 125)return { label: 'ระวัง', color: 'text-yellow-600',          bg: 'bg-yellow-100'            }
+  if (v < 70)  return { label: 'ต่ำ',   color: 'text-[var(--hw-accent)]',   bg: 'bg-[var(--hw-accent-bg)]'  }
+  if (v <= 99) return { label: 'ปกติ',  color: 'text-[var(--hw-ok)]',  bg: 'bg-[var(--hw-ok-bg)]'  }
+  if (v <= 125)return { label: 'ระวัง', color: 'text-[var(--hw-warn)]',          bg: 'bg-[var(--hw-warn-bg)]'            }
   return               { label: 'สูง',   color: 'text-red-600',            bg: 'bg-red-100'               }
 }
 
 const getBpStatus = (s: number) => {
-  if (s < 90)  return { label: 'ต่ำ',   color: 'text-[var(--hw-blue)]',   bg: 'bg-[var(--hw-blue-bg)]'  }
-  if (s <= 120)return { label: 'ปกติ',  color: 'text-[var(--hw-green-dk)]',  bg: 'bg-[var(--hw-mint-bg)]'  }
-  if (s <= 139)return { label: 'ระวัง', color: 'text-yellow-600',          bg: 'bg-yellow-100'            }
+  if (s < 90)  return { label: 'ต่ำ',   color: 'text-[var(--hw-accent)]',   bg: 'bg-[var(--hw-accent-bg)]'  }
+  if (s <= 120)return { label: 'ปกติ',  color: 'text-[var(--hw-ok)]',  bg: 'bg-[var(--hw-ok-bg)]'  }
+  if (s <= 139)return { label: 'ระวัง', color: 'text-[var(--hw-warn)]',          bg: 'bg-[var(--hw-warn-bg)]'            }
   return               { label: 'สูง',   color: 'text-red-600',            bg: 'bg-red-100'               }
 }
 
@@ -42,10 +42,10 @@ const getTrend = (cur: number, prev: number) => {
   const d = cur - prev
   if (Math.abs(d) < 1) return { Icon: IconMinus, color: 'text-[var(--muted)]', text: 'เท่าเดิม' }
   if (d > 0) return { Icon: IconTrendingUp, color: 'text-red-500', text: '+' + d.toFixed(0) }
-  return { Icon: IconTrendingDown, color: 'text-[var(--hw-green-dk)]', text: d.toFixed(0) }
+  return { Icon: IconTrendingDown, color: 'text-[var(--hw-accent)]', text: d.toFixed(0) }
 }
 
-const inputClass = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green)]'
+const inputClass = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]'
 const labelClass = 'text-sm text-[var(--muted)] mb-1.5 block font-medium'
 
 export default function RecordPage() {
@@ -87,11 +87,11 @@ export default function RecordPage() {
   const bpTrend  = bpRecords.length >= 2  ? getTrend(bpRecords[0].systolic, bpRecords[1].systolic) : null
 
   const TAB_COLOR: Record<Tab, string> = {
-    dtx: 'var(--hw-orange)', bp: 'var(--hw-blue)', history: '#7c3aed',
+    dtx: 'var(--hw-orange)', bp: 'var(--hw-accent)', history: '#7c3aed',
   }
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-6 pb-10">
+    <div className="max-w-lg lg:max-w-3xl mx-auto px-5 py-6 lg:py-8 pb-10">
 
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
@@ -100,7 +100,7 @@ export default function RecordPage() {
         </Link>
         <div>
           <p className="text-sm text-[var(--muted)]">{'สมุดสุขภาพ'}</p>
-          <h1 className="text-xl font-bold">{'ประวัติค่าสุขภาพ'}</h1>
+          <h1 className="hw-title">{'ประวัติค่าสุขภาพ'}</h1>
         </div>
       </div>
 
@@ -122,7 +122,7 @@ export default function RecordPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin"/>
+            <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin"/>
           </div>
         ) : tab === 'dtx' ? (
           <div className="space-y-4">
@@ -161,15 +161,15 @@ export default function RecordPage() {
                       <YAxis tick={{ fontSize: 10 }} domain={['auto', 'auto']}/>
                       <Tooltip formatter={(v) => [String(v ?? '') + ' mg/dL', 'น้ำตาล']}/>
                       <ReferenceLine y={70}  stroke="#3b82f6" strokeDasharray="4 4" label={{ value: '70',  fontSize: 9, fill: '#3b82f6' }}/>
-                      <ReferenceLine y={99}  stroke="var(--hw-green-dk)" strokeDasharray="4 4" label={{ value: '99',  fontSize: 9, fill: 'var(--hw-green-dk)' }}/>
+                      <ReferenceLine y={99}  stroke="var(--hw-ok)" strokeDasharray="4 4" label={{ value: '99',  fontSize: 9, fill: 'var(--hw-ok)' }}/>
                       <ReferenceLine y={126} stroke="#ef4444" strokeDasharray="4 4" label={{ value: '126', fontSize: 9, fill: '#ef4444' }}/>
                       <Line type="monotone" dataKey="value" stroke="#ef9f27" strokeWidth={2} dot={{ fill: '#ef9f27', r: 3 }}/>
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="flex gap-4 mt-2 text-xs text-[var(--muted)]">
-                  <span className="flex items-center gap-1"><span className="w-3 border-t-2 border-blue-400 border-dashed inline-block"/>{'<70 ต่ำ'}</span>
-                  <span className="flex items-center gap-1"><span className="w-3 border-t-2 border-[var(--hw-green-dk)] border-dashed inline-block"/>{'70-99 ปกติ'}</span>
+                  <span className="flex items-center gap-1"><span className="w-3 border-t-2 border-[var(--hw-accent)] border-dashed inline-block"/>{'<70 ต่ำ'}</span>
+                  <span className="flex items-center gap-1"><span className="w-3 border-t-2 border-[var(--hw-ok)] border-dashed inline-block"/>{'70-99 ปกติ'}</span>
                   <span className="flex items-center gap-1"><span className="w-3 border-t-2 border-red-400 border-dashed inline-block">{'>126 สูง'}</span></span>
                 </div>
               </div>
@@ -240,7 +240,7 @@ export default function RecordPage() {
                       <XAxis dataKey="date" tick={{ fontSize: 10 }}/>
                       <YAxis tick={{ fontSize: 10 }} domain={['auto', 'auto']}/>
                       <Tooltip formatter={(v, name) => [String(v ?? '') + ' mmHg', name === 'systolic' ? 'ค่าบน' : 'ค่าล่าง']}/>
-                      <ReferenceLine y={120} stroke="var(--hw-green-dk)" strokeDasharray="4 4" label={{ value: '120', fontSize: 9, fill: 'var(--hw-green-dk)' }}/>
+                      <ReferenceLine y={120} stroke="var(--hw-ok)" strokeDasharray="4 4" label={{ value: '120', fontSize: 9, fill: 'var(--hw-ok)' }}/>
                       <ReferenceLine y={140} stroke="#ef4444" strokeDasharray="4 4" label={{ value: '140', fontSize: 9, fill: '#ef4444' }}/>
                       <Line type="monotone" dataKey="systolic"  stroke="#378add" strokeWidth={2} dot={{ fill: '#378add', r: 3 }}/>
                       <Line type="monotone" dataKey="diastolic" stroke="#93c5fd" strokeWidth={2} dot={{ fill: '#93c5fd', r: 3 }}/>
@@ -289,11 +289,11 @@ export default function RecordPage() {
                 <div key={rec.id} className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] overflow-hidden">
                   <button className="w-full px-4 py-3 flex items-center gap-3 text-left"
                     onClick={() => setExpandedId(expandedId === rec.id ? null : rec.id)}>
-                    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0 text-lg">{'🏥'}</div>
+                    <div className="w-10 h-10 rounded-xl bg-[var(--hw-accent-bg)] flex items-center justify-center flex-shrink-0 text-lg">{'🏥'}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-semibold truncate">{rec.hospital}</p>
-                        {rec.status === 'pending' && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full flex-shrink-0">{'รอยืนยัน'}</span>}
+                        {rec.status === 'pending' && <span className="text-xs bg-[var(--hw-warn-bg)] text-[var(--hw-warn)] px-2 py-0.5 rounded-full flex-shrink-0">{'รอยืนยัน'}</span>}
                       </div>
                       <p className="text-xs text-[var(--muted)]">{thDate(rec.visit_date)}</p>
                       {rec.chief_complaint && <p className="text-xs text-[var(--muted)] mt-0.5">{rec.chief_complaint}</p>}
@@ -305,7 +305,7 @@ export default function RecordPage() {
                       {rec.doctor && <p className="text-xs text-[var(--muted)]">{'👨‍⚕️ '}{rec.doctor}</p>}
                       {rec.diagnosis && <p className="text-xs text-[var(--muted)]">{'🔍 '}{rec.diagnosis}</p>}
                       {rec.treatment && <p className="text-xs text-[var(--muted)]">{'💉 '}{rec.treatment}</p>}
-                      {rec.follow_up_date && <p className="text-xs text-purple-600">{'📅 นัดติดตาม: '}{thDate(rec.follow_up_date)}</p>}
+                      {rec.follow_up_date && <p className="text-xs text-[var(--hw-accent)]">{'📅 นัดติดตาม: '}{thDate(rec.follow_up_date)}</p>}
                     </div>
                   )}
                 </div>

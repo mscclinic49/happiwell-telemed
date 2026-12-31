@@ -17,7 +17,7 @@ type Rx = {
   hw_appointments: { hw_users: { id: string; full_name: string | null; first_name: string | null; allergies: string | null } | null } | null
 }
 
-const box = 'w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none'
+const box = 'w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)] resize-none'
 
 export default function DoctorRxEditPage() {
   const { rxId } = useParams<{ rxId: string }>()
@@ -69,10 +69,10 @@ export default function DoctorRxEditPage() {
   if (loadError) return (
     <div className="max-w-3xl mx-auto px-5 py-16 text-center">
       <p className="text-[var(--muted)]">{loadError}</p>
-      <Link href="/doctor/rx" className="text-sm font-semibold text-[var(--hw-green-dk)] mt-4 inline-block">{'กลับหน้าใบสั่งยา'}</Link>
+      <Link href="/doctor/rx" className="text-sm font-semibold text-[var(--hw-accent)] mt-4 inline-block">{'กลับหน้าใบสั่งยา'}</Link>
     </div>
   )
-  if (!rx) return <div className="flex justify-center py-24"><div className="w-8 h-8 border-4 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" /></div>
+  if (!rx) return <div className="flex justify-center py-24"><div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" /></div>
 
   const patient = rx.hw_appointments?.hw_users ?? null
   const allergy = vitalAllergy || patient?.allergies || ''
@@ -82,7 +82,7 @@ export default function DoctorRxEditPage() {
       <div className="flex items-center gap-2 mb-5">
         <Link href="/doctor/rx" aria-label="กลับ" className="w-10 h-10 -ml-2 flex items-center justify-center rounded-full hover:bg-[var(--border)]"><IconArrowLeft size={20} /></Link>
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold leading-tight">{'แก้ไขใบสั่งยา'}</h1>
+          <h1 className="hw-title">{'แก้ไขใบสั่งยา'}</h1>
           <p className="text-sm text-[var(--muted)] truncate">{`${patient?.full_name || patient?.first_name || '—'} · ${thDate(rx.created_at)}`}</p>
         </div>
       </div>

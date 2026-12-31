@@ -48,20 +48,20 @@ export default function AdminLoginPage() {
     router.refresh()
   }
 
-  const inputBase = 'w-full pl-10 pr-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)] transition-colors'
+  const inputBase = 'w-full pl-10 pr-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)] transition-colors'
 
   return (
-    <main className="min-h-screen bg-[var(--hw-mint-bg)] flex items-center justify-center p-5">
+    <main className="min-h-screen bg-[var(--hw-accent-bg)] flex items-center justify-center p-5">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
           <Image src="/logo-hc.png" alt="HappiWell Clinic" width={180} height={60} className="object-contain mb-4" priority />
-          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--hw-green-dk)] bg-[var(--hw-green-dk)]/10 px-3 py-1 rounded-full">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--hw-accent)] bg-[var(--hw-accent)]/10 px-3 py-1 rounded-full">
             {'Admin Portal'}
           </span>
         </div>
 
         <div className="bg-[var(--card-bg)] rounded-[20px] shadow-sm border border-[var(--border)] p-6">
-          <h1 className="text-lg font-bold mb-1">{'เข้าสู่ระบบแอดมิน'}</h1>
+          <h1 className="hw-title mb-1">{'เข้าสู่ระบบแอดมิน'}</h1>
           <p className="text-xs text-[var(--muted)] mb-6">{'สำหรับเจ้าหน้าที่คลินิกเท่านั้น'}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -96,8 +96,7 @@ export default function AdminLoginPage() {
             )}
 
             <button type="submit" disabled={loading}
-              className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-              style={{ background: 'var(--hw-primary)' }}>
+              className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity">
               {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
             </button>
           </form>

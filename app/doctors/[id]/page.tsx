@@ -1,5 +1,6 @@
 'use client'
 
+import { doctorInitials } from '@/lib/initials'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -52,11 +53,10 @@ export default function DoctorDetailPage() {
   if (loading) return <div className="max-w-lg mx-auto px-5 py-12 text-center text-[var(--muted)] text-sm">{'กำลังโหลด...'}</div>
   if (!doctor) return <div className="max-w-lg mx-auto px-5 py-12 text-center text-[var(--muted)] text-sm">{'ไม่พบข้อมูลแพทย์'}</div>
 
-  const initials = doctor.full_name.replace(/^(นพ\.|พญ\.|ทพ\.|ทพญ\.)\s*/, '').slice(0, 2)
   const scheduleByDay = Object.fromEntries(schedules.map(s => [s.day_of_week, s]))
 
   return (
-    <div className="max-w-lg mx-auto px-5 pt-6">
+    <div className="max-w-lg lg:max-w-3xl mx-auto px-5 pt-6">
       <Link href="/doctors" className="inline-flex items-center gap-1 text-sm text-[var(--muted)] mb-5 hover:text-[var(--foreground)]">
         <IconChevronLeft size={16} />{'รายชื่อแพทย์'}
       </Link>
@@ -68,26 +68,26 @@ export default function DoctorDetailPage() {
             <Image src={doctor.avatar_url} alt={doctor.full_name} width={72} height={72}
               className="rounded-full object-cover flex-shrink-0" style={{ width: 72, height: 72 }} />
           ) : (
-            <div className="w-[72px] h-[72px] rounded-full bg-[var(--hw-primary)] flex items-center justify-center text-[var(--hw-on-primary)] font-bold text-xl flex-shrink-0">
-              {initials}
+            <div className="w-[72px] h-[72px] rounded-full hw-avatar-grad flex items-center justify-center text-xl flex-shrink-0">
+              {doctorInitials(doctor.full_name)}
             </div>
           )}
           <div className="flex-1 min-w-0">
             <div className="font-bold text-lg leading-tight">{doctor.full_name}</div>
             {doctor.specialty && (
               <div className="flex items-center gap-1.5 mt-1">
-                <IconStethoscope size={13} className="text-[var(--hw-green-dk)]" />
-                <span className="text-sm text-[var(--hw-green-dk)] font-medium">{doctor.specialty}</span>
+                <IconStethoscope size={13} className="text-[var(--hw-accent)]" />
+                <span className="text-sm text-[var(--hw-accent)] font-medium">{doctor.specialty}</span>
               </div>
             )}
             <div className="flex items-center gap-3 mt-2">
               {doctor.rating != null && (
-                <span className="flex items-center gap-0.5 text-sm font-bold text-[#ef9f27]">
+                <span className="flex items-center gap-0.5 text-sm font-bold text-[var(--hw-warn)]">
                   <IconStar size={14} fill="#ef9f27" />{Number(doctor.rating).toFixed(1)}
                 </span>
               )}
-              <span className={`flex items-center gap-1 text-xs font-medium ${doctor.is_online ? 'text-[var(--hw-green-dk)]' : 'text-[var(--muted)]'}`}>
-                <span className={`w-1.5 h-1.5 rounded-full inline-block ${doctor.is_online ? 'bg-[var(--hw-green-dk)] animate-pulse' : 'bg-[var(--muted)]'}`} />
+              <span className={`flex items-center gap-1 text-xs font-medium ${doctor.is_online ? 'text-[var(--hw-ok)]' : 'text-[var(--muted)]'}`}>
+                <span className={`w-1.5 h-1.5 rounded-full inline-block ${doctor.is_online ? 'bg-[var(--hw-ok)] animate-pulse' : 'bg-[var(--muted)]'}`} />
                 {doctor.is_online ? 'ออนไลน์' : 'ออฟไลน์'}
               </span>
             </div>
@@ -109,7 +109,7 @@ export default function DoctorDetailPage() {
             {[1, 2, 3, 4, 5, 6, 0].map(day => {
               const s = scheduleByDay[day]
               return (
-                <div key={day} className={`flex items-center justify-between py-2.5 px-3 rounded-[10px] ${s?.is_available ? 'bg-[var(--hw-mint-bg)]' : 'bg-[var(--background)]'}`}>
+                <div key={day} className={`flex items-center justify-between py-2.5 px-3 rounded-[10px] ${s?.is_available ? 'bg-[var(--hw-accent-bg)]' : 'bg-[var(--background)]'}`}>
                   <div className="flex items-center gap-3">
                     <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
                       s?.is_available ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'bg-[var(--border)] text-[var(--muted)]'
@@ -121,7 +121,7 @@ export default function DoctorDetailPage() {
                     </span>
                   </div>
                   {s?.is_available ? (
-                    <span className="text-sm font-semibold text-[var(--hw-green-dk)]">
+                    <span className="text-sm font-semibold text-[var(--hw-accent)]">
                       {formatTime(s.start_time)} – {formatTime(s.end_time)}
                     </span>
                   ) : (

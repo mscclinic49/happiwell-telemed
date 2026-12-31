@@ -52,8 +52,8 @@ export default function HelpPage() {
   return (
     <div className="max-w-2xl mx-auto px-5 py-8 pb-12">
       <div className="flex items-center gap-3 mb-2">
-        <IconHelp size={22} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-2xl font-bold">{'ศูนย์ช่วยเหลือ'}</h1>
+        <IconHelp size={22} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'ศูนย์ช่วยเหลือ'}</h1>
       </div>
       <p className="text-sm text-[var(--muted)] mb-8">{'คำถามที่พบบ่อย'}</p>
 
@@ -62,7 +62,7 @@ export default function HelpPage() {
           <div key={i} className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] overflow-hidden">
             <button
               onClick={() => setOpen(open === i ? null : i)}
-              className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[var(--hw-mint-bg)] transition-colors"
+              className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[var(--hw-accent-bg)] transition-colors"
             >
               <span className="font-medium pr-4">{faq.q}</span>
               <IconChevronDown size={18} className={`text-[var(--muted)] flex-shrink-0 transition-transform ${open === i ? 'rotate-180' : ''}`} />
@@ -76,14 +76,13 @@ export default function HelpPage() {
         ))}
       </div>
 
-      <div className="bg-[var(--hw-mint-bg)] rounded-[14px] p-5">
+      <div className="bg-[var(--hw-accent-bg)] rounded-[14px] p-5">
         <h2 className="font-bold mb-1">{'ยังต้องการความช่วยเหลือ?'}</h2>
         <p className="text-sm text-[var(--muted)] mb-4">{'ติดต่อเจ้าหน้าที่คลินิกได้โดยตรง'}</p>
         <div className="flex flex-col sm:flex-row gap-3">
           <a
             href="tel:020004586"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]"
-            style={{ background: 'var(--hw-primary)' }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)]"
           >
             <IconPhone size={16} />{'โทร 02-000-4586'}
           </a>

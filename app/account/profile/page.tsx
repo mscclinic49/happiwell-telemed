@@ -27,7 +27,7 @@ const TITLES     = ['นาย', 'นาง', 'น.ส.', 'ด.ช.', 'ด.ญ.'
 const GENDERS    = [{ value: 'male', label: 'ชาย' }, { value: 'female', label: 'หญิง' }, { value: 'other', label: 'อื่นๆ' }]
 const BLOOD_TYPES = ['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 
-const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-green-dk)]'
+const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-accent)]'
 
 /* ─── KYC Section ─── */
 function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof createBrowserClient> }) {
@@ -80,31 +80,31 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
   // Verified — read-only, no edit
   if (kyc?.status === 'verified') {
     return (
-      <div className="bg-[var(--hw-mint-bg)] border border-[var(--hw-green-dk)]/30 rounded-[14px] p-5">
+      <div className="bg-[var(--hw-accent-bg)] border border-[var(--hw-accent)]/30 rounded-[14px] p-5">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-9 h-9 rounded-full bg-[var(--hw-green-dk)] flex items-center justify-center flex-shrink-0">
+          <div className="w-9 h-9 rounded-full bg-[var(--hw-accent)] flex items-center justify-center flex-shrink-0">
             <IconShieldCheck size={18} className="text-white" />
           </div>
           <div>
-            <div className="font-bold text-[var(--hw-green-dk)]">{'ยืนยันตัวตนแล้ว'}</div>
-            <div className="text-xs text-[var(--hw-green-dk)]/70">
+            <div className="font-bold text-[var(--hw-ok)]">{'ยืนยันตัวตนแล้ว'}</div>
+            <div className="text-xs text-[var(--hw-accent)]/70">
               {'ยืนยันเมื่อ '}{thDate(kyc.submitted_at)}
             </div>
           </div>
         </div>
         <div className="space-y-2 text-sm">
           <div className="flex gap-2">
-            <span className="text-[var(--hw-green-dk)]/70 w-28 flex-shrink-0">{'ประเภทเอกสาร'}</span>
+            <span className="text-[var(--hw-accent)]/70 w-28 flex-shrink-0">{'ประเภทเอกสาร'}</span>
             <span className="font-semibold">{kyc.id_type === 'national_id' ? 'บัตรประชาชน' : 'พาสปอร์ต'}</span>
           </div>
           <div className="flex gap-2">
-            <span className="text-[var(--hw-green-dk)]/70 w-28 flex-shrink-0">{'เลขที่'}</span>
+            <span className="text-[var(--hw-accent)]/70 w-28 flex-shrink-0">{'เลขที่'}</span>
             <span className="font-semibold tabular-nums tracking-wider">
               {kyc.id_number.replace(/^(\d{1})(\d{4})(\d{5})(\d{2})(\d{1})$/, '$1-$2-$3-$4-$5')}
             </span>
           </div>
         </div>
-        <p className="text-xs text-[var(--hw-green-dk)]/60 mt-3">{'ข้อมูลยืนยันตัวตนไม่สามารถแก้ไขได้'}</p>
+        <p className="text-xs text-[var(--hw-ok)]/60 mt-3">{'ข้อมูลยืนยันตัวตนไม่สามารถแก้ไขได้'}</p>
       </div>
     )
   }
@@ -118,23 +118,23 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
             <IconClock size={18} className="text-white" />
           </div>
           <div>
-            <div className="font-bold text-yellow-700">{'รอตรวจสอบ'}</div>
-            <div className="text-xs text-yellow-700/70">
+            <div className="font-bold text-[var(--hw-warn)]">{'รอตรวจสอบ'}</div>
+            <div className="text-xs text-[var(--hw-warn)]/80">
               {'ส่งเมื่อ '}{thDate(kyc.submitted_at)}
             </div>
           </div>
         </div>
         <div className="space-y-2 text-sm">
           <div className="flex gap-2">
-            <span className="text-yellow-700/70 w-28 flex-shrink-0">{'ประเภทเอกสาร'}</span>
+            <span className="text-[var(--hw-warn)]/80 w-28 flex-shrink-0">{'ประเภทเอกสาร'}</span>
             <span className="font-semibold">{kyc.id_type === 'national_id' ? 'บัตรประชาชน' : 'พาสปอร์ต'}</span>
           </div>
           <div className="flex gap-2">
-            <span className="text-yellow-700/70 w-28 flex-shrink-0">{'เลขที่'}</span>
+            <span className="text-[var(--hw-warn)]/80 w-28 flex-shrink-0">{'เลขที่'}</span>
             <span className="font-semibold tabular-nums tracking-wider">{kyc.id_number}</span>
           </div>
         </div>
-        <p className="text-xs text-yellow-700/70 mt-3">{'ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ'}</p>
+        <p className="text-xs text-[var(--hw-warn)]/80 mt-3">{'ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ'}</p>
       </div>
     )
   }
@@ -143,7 +143,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
   return (
     <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-5">
       <div className="flex items-center gap-2 mb-4">
-        <IconId size={18} className="text-[var(--hw-green-dk)]" />
+        <IconId size={18} className="text-[var(--hw-accent)]" />
         <span className="font-semibold">{'การยืนยันตัวตน'}</span>
         {!kyc && (
           <span className="ml-auto text-xs text-[var(--muted)] bg-[var(--border)] px-2 py-0.5 rounded-full">{'ยังไม่ยืนยัน'}</span>
@@ -167,7 +167,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
               key={value}
               className={`flex-1 flex items-center justify-center py-2.5 rounded-[10px] border-2 cursor-pointer text-sm font-medium transition-colors ${
                 idType === value
-                  ? 'border-[var(--hw-green-dk)] bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]'
+                  ? 'border-[var(--hw-accent)] bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]'
                   : 'border-[var(--border)] text-[var(--muted)]'
               }`}
             >
@@ -201,15 +201,15 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
           <div
             onClick={() => fileRef.current?.click()}
             className={`flex flex-col items-center gap-1.5 py-6 rounded-[10px] border-2 border-dashed cursor-pointer transition-colors ${
-              file ? 'border-[var(--hw-green-dk)] bg-[var(--hw-mint-bg)]' : 'border-[var(--border)] hover:border-[var(--hw-green-dk)]'
+              file ? 'border-[var(--hw-accent)] bg-[var(--hw-accent-bg)]' : 'border-[var(--border)] hover:border-[var(--hw-accent)]'
             }`}
           >
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
               onChange={e => setFile(e.target.files?.[0] ?? null)} />
-            <IconUpload size={22} className={file ? 'text-[var(--hw-green-dk)]' : 'text-[var(--muted)]'} />
+            <IconUpload size={22} className={file ? 'text-[var(--hw-accent)]' : 'text-[var(--muted)]'} />
             {file ? (
               <div className="text-center">
-                <div className="text-sm font-medium text-[var(--hw-green-dk)]">{file.name}</div>
+                <div className="text-sm font-medium text-[var(--hw-accent)]">{file.name}</div>
                 <div className="text-xs text-[var(--muted)]">{(file.size / 1024).toFixed(0)} KB</div>
               </div>
             ) : (
@@ -228,8 +228,7 @@ function KycSection({ userId, sb }: { userId: string; sb: ReturnType<typeof crea
         )}
 
         <button type="submit" disabled={submitting || !file || (idType === 'national_id' && idNumber.length !== 13)}
-          className="w-full py-3 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
-          style={{ background: 'var(--hw-primary)' }}>
+          className="w-full py-3 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity">
           {submitting ? 'กำลังส่ง...' : 'ส่งข้อมูลยืนยันตัวตน'}
         </button>
       </form>
@@ -301,8 +300,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-6 pb-12 space-y-6">
-      <h1 className="text-xl font-bold">{'ข้อมูลส่วนตัว'}</h1>
+    <div className="max-w-lg lg:max-w-3xl mx-auto px-5 py-6 lg:py-8 pb-12 space-y-6">
+      <h1 className="hw-title">{'ข้อมูลส่วนตัว'}</h1>
 
       {/* ─── Profile form ─── */}
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -388,14 +387,13 @@ export default function ProfilePage() {
           </div>
         )}
         {saved && (
-          <div className="flex items-center gap-2 p-3 bg-[var(--hw-mint-bg)] border border-[var(--hw-green-dk)]/30 rounded-[10px] text-[var(--hw-green-dk)] text-sm">
+          <div className="flex items-center gap-2 p-3 bg-[var(--hw-accent-bg)] border border-[var(--hw-accent)]/30 rounded-[10px] text-[var(--hw-accent)] text-sm">
             <IconCheck size={15} />{'บันทึกข้อมูลเรียบร้อยแล้ว'}
           </div>
         )}
 
         <button type="submit" disabled={saving}
-          className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
-          style={{ background: 'var(--hw-primary)' }}>
+          className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity">
           {saving ? 'กำลังบันทึก...' : 'บันทึกข้อมูล'}
         </button>
       </form>

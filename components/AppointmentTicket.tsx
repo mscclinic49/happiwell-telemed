@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { IconVideo } from '@tabler/icons-react'
 import { thDate } from '@/lib/date'
+import { doctorInitials } from '@/lib/initials'
 import { bkkDate, bkkTime, dateLabel, DAY_LONG, dayOfWeek } from '@/lib/slots'
 
 export type TicketAppointment = {
@@ -16,9 +17,9 @@ export type TicketAppointment = {
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  pending:   { label: 'รอยืนยัน',   cls: 'bg-[var(--hw-yellow-bg)] text-yellow-700' },
-  confirmed: { label: 'ยืนยันแล้ว',  cls: 'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' },
-  completed: { label: 'ตรวจเสร็จแล้ว', cls: 'bg-[var(--hw-blue-bg)] text-blue-700' },
+  pending:   { label: 'รอยืนยัน',   cls: 'bg-[var(--hw-yellow-bg)] text-[var(--hw-warn)]' },
+  confirmed: { label: 'ยืนยันแล้ว',  cls: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]' },
+  completed: { label: 'ตรวจเสร็จแล้ว', cls: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' },
   cancelled: { label: 'ยกเลิกแล้ว',  cls: 'bg-[var(--hw-red-bg)] text-red-700' },
 }
 
@@ -36,14 +37,14 @@ export function AppointmentTicket({ appt, live = false, children }: {
   return (
     <article
       aria-label={`นัด ${doc?.full_name ?? ''} ${dateLabel(date)} ${bkkTime(appt.scheduled_at)} น.`}
-      className={`hw-ticket relative rounded-[18px] border bg-[var(--card-bg)] ${live ? 'border-[var(--hw-green)] hw-ticket-live' : 'border-[var(--border)]'}`}>
+      className={`hw-ticket relative rounded-[18px] border bg-[var(--card-bg)] ${live ? 'border-[var(--hw-accent)] hw-ticket-live' : 'border-[var(--border)]'}`}>
       {/* Date block */}
       <div className="px-5 pt-4 pb-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-semibold text-[var(--hw-brand-blue)]">{'บัตรนัดปรึกษาออนไลน์'}</span>
           {live ? (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--hw-green-dk)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--hw-green)] animate-pulse" />{'แพทย์รออยู่ในห้อง'}
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--hw-accent)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--hw-ok)] animate-pulse" />{'แพทย์รออยู่ในห้อง'}
             </span>
           ) : (
             <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${st.cls}`}>{st.label}</span>
@@ -58,7 +59,7 @@ export function AppointmentTicket({ appt, live = false, children }: {
           </div>
           <div className="text-right">
             <div className="text-sm text-[var(--muted)]">{'เวลา'}</div>
-            <div className="font-display text-[2.1rem] font-semibold leading-none tabular-nums text-[var(--hw-green-dk)]">
+            <div className="font-display text-[2.1rem] font-semibold leading-none tabular-nums text-[var(--hw-accent)]">
               {bkkTime(appt.scheduled_at)}
             </div>
           </div>
@@ -75,12 +76,12 @@ export function AppointmentTicket({ appt, live = false, children }: {
             <Image src={doc.avatar_url} alt="" width={40} height={40}
               className="rounded-full object-cover object-top flex-shrink-0" style={{ width: 40, height: 40 }} />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-[var(--hw-mint-bg)] flex-shrink-0" />
+            <div className="w-10 h-10 rounded-full hw-avatar-grad flex items-center justify-center text-xs flex-shrink-0">{doctorInitials(doc?.full_name)}</div>
           )}
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-sm truncate">{doc?.full_name ?? 'แพทย์'}</div>
             <div className="text-xs text-[var(--muted)] flex items-center gap-1">
-              <IconVideo size={13} />{`${doc?.specialty ? doc.specialty + ' ' : ''}วิดีโอคอล ${appt.duration_minutes ?? 15} นาที`}
+              <IconVideo size={13} className="flex-shrink-0" />{`${doc?.specialty ? doc.specialty + ' ' : ''}วิดีโอคอล ${appt.duration_minutes ?? 15} นาที`}
             </div>
           </div>
           <span className="text-xs text-[var(--muted)] tabular-nums flex-shrink-0">{`#${appt.id.slice(0, 6).toUpperCase()}`}</span>

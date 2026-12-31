@@ -9,8 +9,7 @@
  * การ์ดข้างเคียงใน light mode ได้
  *
  * ให้ใช้อย่างใดอย่างหนึ่งเท่านั้น:
- * 1. ตัวแปร --hw-* ที่มีอยู่แล้ว (--hw-green, --hw-mint-bg, --hw-blue,
- *    --hw-peach-bg, --hw-yellow-bg, --hw-red-bg ฯลฯ) ผ่าน bg-[var(--hw-x)]
+ * 1. ตัวแปร --hw-* ที่มีอยู่แล้ว (--hw-accent สีหลัก, --hw-ok/--hw-warn/--hw-danger สถานะ) ผ่าน bg-[var(--hw-x)]
  * 2. คลาสสี Tailwind มาตรฐาน (bg-purple-50, text-blue-700 ฯลฯ) ที่มี
  *    .dark override กำกับไว้ในไฟล์นี้แล้วเท่านั้น ถ้าจะใช้คลาสสีใหม่ที่
  *    ยังไม่มีในรายการ .dark override ด้านล่าง ต้องเพิ่ม override ให้
@@ -19,27 +18,28 @@
 
 /* ── HappiWell Design Tokens · Light Mode ─────────────── */
 :root {
-  /* Brand */
-  --hw-green:     #16BFA0;
-  --hw-green-dk:  #128F76;
-  --hw-teal:      #14B8A6;
-  --hw-orange:    #F59E0B;
-  --hw-blue:      #3B82F6;
-  --hw-blue-dk:   #1D4ED8;
+  /* สีหลักของแบรนด์: ปุ่ม ลิงก์ เมนูที่เลือก ไอคอน (ชุดเดียวกับ DocDesk) */
+  --hw-accent:    #4A63E0;
+  --hw-accent-dk: #2F3FA8;
+  --hw-accent-bg: #EEF1FD;
   --hw-brand-blue:    #4A63E0;
   --hw-brand-blue-dk: #2F3FA8;
   --hw-brand-red:     #E94B5C;
 
   /* ปุ่มหลัก (พื้น + ตัวอักษรบนพื้น) — ใช้คู่กันเสมอ */
-  --hw-primary:    #128F76;
+  --hw-primary:    #4A63E0;
   --hw-on-primary: #FFFFFF;
 
-  /* Status backgrounds (light — solid tint) */
-  --hw-mint-bg:   #DCFCE7;
-  --hw-peach-bg:  #FEF3C7;
-  --hw-blue-bg:   #EFF6FF;
-  --hw-yellow-bg: #FEF9C3;
-  --hw-red-bg:    #FEE2E2;
+  /* สถานะเท่านั้น ห้ามใช้เป็นสีตกแต่ง: เขียว = เสร็จ/ปกติ/ออนไลน์ · ส้ม = รอ/เตือน · แดง = อันตราย/ยกเลิก */
+  --hw-ok:        #0F6B53;
+  --hw-ok-bg:     #E8F7EF;
+  --hw-warn:      #8A5200;
+  --hw-warn-bg:   #FFF4E0;
+  --hw-danger:    #B3263A;
+  --hw-red-bg:    #FDECEE;
+  --hw-orange:    #C76A00;
+  --hw-peach-bg:  #FFF4E0;
+  --hw-yellow-bg: #FFF4E0;
 
   /* Radius */
   --hw-radius:    14px;
@@ -47,45 +47,44 @@
   --hw-radius-xs: 6px;
 
   /* Semantic */
-  --background:    #F9FAFB;
-  --foreground:    #1F2937;
+  --background:    #F7F8FD;
+  --foreground:    #1B2240;
   --card-bg:       #FFFFFF;
   --card-elevated: #FFFFFF;
-  --border:        #E5E8EC;
-  --muted:         #5B6472;
-  /* เส้นขอบช่องกรอก/การ์ดรายการ (เข้มกว่า --border ให้เห็นขอบชัด) และตัวหนังสือเตือน */
-  --hw-field:      #D9DEE5;
-  --hw-warn:       #B45309;
+  --border:        #E6E9F5;
+  --muted:         #5A6180;
+  /* เส้นขอบช่องกรอก (เข้มกว่า --border ให้เห็นขอบชัด) */
+  --hw-field:      #D5DAE6;
 }
 
 /* ── Dark Mode ─────────────────────────────────────────── */
 .dark {
-  /* Brand (brighter for dark bg) */
-  --hw-green:     #3FE0BE;
-  --hw-green-dk:  #5FEAC9;
-  --hw-teal:      #2DD4BF;
-  --hw-brand-blue:    #6B82F2;
+  --hw-accent:    #8196F5;
+  --hw-accent-dk: #A9B8FF;
+  --hw-accent-bg: #222A48;
+  --hw-brand-blue:    #8196F5;
   --hw-brand-blue-dk: #4A63E0;
-  --hw-brand-red:     #F06B7A;
-  --hw-primary:    #3FE0BE;
-  --hw-on-primary: #052E26;
+  --hw-brand-red:     #F2707F;
+  --hw-primary:    #4A5FD6;
+  --hw-on-primary: #FFFFFF;
 
-  /* Status backgrounds (dark — semi-transparent) */
-  --hw-mint-bg:   rgb(20 83 45 / 0.20);
-  --hw-peach-bg:  rgb(113 67 5 / 0.20);
-  --hw-blue-bg:   rgb(30 58 138 / 0.20);
-  --hw-yellow-bg: rgb(113 67 5 / 0.20);
-  --hw-red-bg:    rgb(127 29 29 / 0.20);
+  --hw-ok:        #5FD3A9;
+  --hw-ok-bg:     #15362A;
+  --hw-warn:      #F1B65C;
+  --hw-warn-bg:   #3A2F16;
+  --hw-danger:    #F58D9A;
+  --hw-red-bg:    #3A1D24;
+  --hw-orange:    #F1B65C;
+  --hw-peach-bg:  #3A2F16;
+  --hw-yellow-bg: #3A2F16;
 
-  /* Semantic */
-  --background:    #0F1115;
-  --foreground:    #F3F4F6;
-  --card-bg:       #1A1D23;
-  --card-elevated: #23272F;
-  --border:        #2D3139;
-  --muted:         #9CA3AF;
-  --hw-field:      #3A404B;
-  --hw-warn:       #FBBF24;
+  --background:    #12151C;
+  --foreground:    #E4E7EF;
+  --card-bg:       #1A1E28;
+  --card-elevated: #222735;
+  --border:        #2D3343;
+  --muted:         #9AA1B5;
+  --hw-field:      #3A4152;
 }
 
 /*
@@ -167,6 +166,38 @@
   html, body { height: 100%; }
 }
 
+/* ── หน้าตาชุดเดียวกับหน้าแรก (/welcome) ───────────────────
+   หัวข้อ Kanit ตัวหนา · ปุ่มหลักไล่น้ำเงิน · การ์ดมนมีเงานุ่ม · รูปย่อแพทย์ไล่น้ำเงินแดง */
+:root {
+  --hw-grad:       linear-gradient(120deg, #4A63E0, #2F3FA8);
+  --hw-grad-brand: linear-gradient(120deg, #2F3FA8, #4A63E0 60%, #E94B5C);
+  --hw-photo-bg:   linear-gradient(135deg, #DDE4FB, #FBE3E6);
+  --hw-card-shadow: 0 14px 30px -22px rgba(27, 34, 64, .28);
+}
+.dark {
+  --hw-grad:       linear-gradient(120deg, #4A63E0, #3A4CC0);
+  --hw-photo-bg:   linear-gradient(135deg, #262F52, #45283A);
+  --hw-card-shadow: none;
+}
+@layer base {
+  h1, h2, h3 { font-family: var(--font-kanit), sans-serif; }
+  h1 { letter-spacing: -.01em; }
+}
+.hw-title { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+.hw-grad-text { background: linear-gradient(100deg, var(--hw-accent) 10%, var(--hw-brand-red) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hw-avatar-grad { background: linear-gradient(135deg, #4A63E0, #E94B5C); color: #fff; font-family: var(--font-kanit), sans-serif; font-weight: 600; }
+.hw-photo { background: var(--hw-photo-bg); }
+.hw-hero { background: var(--hw-grad-brand); color: #fff; }
+
+@media screen {
+  /* ปุ่มหลัก */
+  :is(a, button).bg-\[var\(--hw-primary\)\] { font-family: var(--font-kanit), sans-serif; }
+  :is(a, button).bg-\[var\(--hw-primary\)\]:is(.py-3, .py-3\.5, .h-11, .h-12) { background-image: var(--hw-grad); border-radius: 14px; }
+  :is(a, button).bg-\[var\(--hw-primary\)\]:is(.py-3, .py-3\.5, .h-11, .h-12):not(:disabled) { box-shadow: 0 10px 22px -10px rgba(47, 63, 168, .55); }
+  /* การ์ด */
+  .bg-\[var\(--card-bg\)\].border:is(.rounded-\[14px\], .rounded-\[16px\], .rounded-\[18px\], .rounded-2xl):not(input, select, textarea, button) { border-radius: 20px; box-shadow: var(--hw-card-shadow); }
+}
+
 /* ── บัตรนัด (AppointmentTicket) ───────────────────────── */
 .hw-ticket-perf {
   position: relative;
@@ -188,9 +219,9 @@
 .hw-ticket-perf::before { left: -30px; clip-path: inset(0 0 0 50%); }
 .hw-ticket-perf::after  { right: -30px; clip-path: inset(0 50% 0 0); }
 .hw-ticket-live .hw-ticket-perf::before,
-.hw-ticket-live .hw-ticket-perf::after { border-color: var(--hw-green); }
+.hw-ticket-live .hw-ticket-perf::after { border-color: var(--hw-ok); }
 
-.hw-ticket-live { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hw-green) 18%, transparent); }
+.hw-ticket-live { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hw-ok) 18%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse, .animate-spin { animation: none; }

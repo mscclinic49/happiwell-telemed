@@ -127,7 +127,7 @@ export default function PatientDetailPage() {
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
     </div>
   )
   if (!patient) return <div className="p-8 text-center text-[var(--muted)]">{'ไม่พบข้อมูลคนไข้'}</div>
@@ -146,8 +146,8 @@ export default function PatientDetailPage() {
           <div className="flex items-center gap-2">
             <h1 className="font-bold text-lg truncate">{displayName || '(ไม่ระบุชื่อ)'}</h1>
             {patient.identity_verified
-              ? <IconShieldCheck size={18} className="text-[var(--hw-green-dk)] flex-shrink-0" />
-              : <IconShieldOff size={18} className="text-orange-400 flex-shrink-0" />}
+              ? <IconShieldCheck size={18} className="text-[var(--hw-ok)] flex-shrink-0" />
+              : <IconShieldOff size={18} className="text-[var(--hw-orange)] flex-shrink-0" />}
           </div>
           {age !== null && <p className="text-xs text-[var(--muted)]">{GENDER[patient.gender ?? ''] ?? ''} · {age} ปี</p>}
         </div>
@@ -181,11 +181,11 @@ export default function PatientDetailPage() {
             <div className="space-y-4">
               {/* Status banner */}
               <div className={`rounded-[14px] p-4 flex items-center gap-3 ${
-                kyc.status === 'verified' ? 'bg-[var(--hw-green-dk)]/10 border border-[var(--hw-green-dk)]/30' :
+                kyc.status === 'verified' ? 'bg-[var(--hw-ok)]/10 border border-[var(--hw-ok)]/30' :
                 kyc.status === 'pending'  ? 'bg-[#ef9f27]/10 border border-[#ef9f27]/30' :
                                             'bg-red-500/10 border border-red-500/30'}`}>
-                {kyc.status === 'verified' ? <IconShieldCheck size={20} className="text-[var(--hw-green-dk)]" /> :
-                 kyc.status === 'pending'  ? <IconClock size={20} className="text-[#ef9f27]" /> :
+                {kyc.status === 'verified' ? <IconShieldCheck size={20} className="text-[var(--hw-ok)]" /> :
+                 kyc.status === 'pending'  ? <IconClock size={20} className="text-[var(--hw-warn)]" /> :
                                              <IconX size={20} className="text-red-500" />}
                 <div>
                   <div className="font-semibold text-sm">
@@ -370,15 +370,15 @@ function LabTab({ labs, patientId, onApprove, onUploaded, saving }: {
     }
   }
 
-  const ic = 'w-full border border-[var(--border)] rounded-[10px] px-3 py-2.5 text-sm bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)]'
-  const S: Record<string, string> = { approved: 'bg-emerald-500/15 text-emerald-500', rejected: 'bg-red-500/15 text-red-400', pending: 'bg-yellow-500/15 text-yellow-500' }
+  const ic = 'w-full border border-[var(--border)] rounded-[10px] px-3 py-2.5 text-sm bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)]'
+  const S: Record<string, string> = { approved: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]', rejected: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]', pending: 'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]' }
   const L: Record<string, string> = { approved: 'อนุมัติแล้ว', rejected: 'ปฏิเสธ', pending: 'รออนุมัติ' }
 
   return (
     <div className="space-y-3">
       {/* Admin upload button */}
       <button onClick={() => { setShowForm(v => !v); setUploadErr(null) }}
-        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[10px] border border-dashed border-[var(--hw-green-dk)]/50 text-[var(--hw-green-dk)] text-sm font-medium hover:bg-[var(--hw-green-dk)]/5 transition-colors">
+        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[10px] border border-dashed border-[var(--hw-accent)]/50 text-[var(--hw-accent)] text-sm font-medium hover:bg-[var(--hw-accent)]/5 transition-colors">
         <IconUpload size={15} />{'อัพโหลดผลตรวจให้คนไข้'}
       </button>
 
@@ -397,7 +397,7 @@ function LabTab({ labs, patientId, onApprove, onUploaded, saving }: {
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
               onChange={e => setFile(e.target.files?.[0] ?? null)} />
             <label onClick={() => fileRef.current?.click()}
-              className={"flex items-center gap-3 border-2 border-dashed rounded-[10px] p-3 cursor-pointer transition-colors " + (file ? 'border-[var(--hw-green-dk)] bg-[var(--hw-green-dk)]/5' : 'border-[var(--border)] hover:border-[var(--hw-green-dk)]')}>
+              className={"flex items-center gap-3 border-2 border-dashed rounded-[10px] p-3 cursor-pointer transition-colors " + (file ? 'border-[var(--hw-accent)] bg-[var(--hw-accent)]/5' : 'border-[var(--border)] hover:border-[var(--hw-accent)]')}>
               <span className="text-xl">{file ? '📄' : '📂'}</span>
               <span className="text-xs text-[var(--muted)] flex-1 min-w-0 truncate">{file ? file.name : 'เลือกไฟล์ PDF หรือรูปภาพ'}</span>
             </label>
@@ -431,7 +431,7 @@ function LabTab({ labs, patientId, onApprove, onUploaded, saving }: {
                 </span>
                 {url && (
                   <a href={url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[var(--hw-green-dk)] hover:underline mt-1">
+                    className="inline-flex items-center gap-1 text-xs text-[var(--hw-accent)] hover:underline mt-1">
                     <IconExternalLink size={12} />{'ดูไฟล์ผลตรวจ'}
                   </a>
                 )}
@@ -465,7 +465,7 @@ function HealthTab<T extends { id: string; status: string }>({
   onApprove: (id: string, approved: boolean) => void
   saving: string | null
 }) {
-  const S: Record<string, string> = { approved: 'bg-emerald-500/15 text-emerald-500', rejected: 'bg-red-500/15 text-red-400', pending: 'bg-yellow-500/15 text-yellow-500' }
+  const S: Record<string, string> = { approved: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]', rejected: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]', pending: 'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]' }
   const L: Record<string, string> = { approved: 'อนุมัติแล้ว', rejected: 'ปฏิเสธ', pending: 'รออนุมัติ' }
   if (items.length === 0) return <div className="text-center py-12 text-sm text-[var(--muted)]">{'ไม่มีข้อมูล'}</div>
   return (

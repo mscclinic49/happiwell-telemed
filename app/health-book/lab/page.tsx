@@ -24,8 +24,8 @@ type LabResult = {
 }
 
 const STATUS_MAP = {
-  normal:   { label: 'ปกติ ✓',  color: 'text-[var(--hw-green-dk)]', bg: 'bg-[var(--hw-mint-bg)]', dot: 'bg-[var(--hw-green)]'  },
-  warning:  { label: 'ระวัง ↑', color: 'text-yellow-600',        bg: 'bg-yellow-100',           dot: 'bg-yellow-500'         },
+  normal:   { label: 'ปกติ ✓',  color: 'text-[var(--hw-ok)]', bg: 'bg-[var(--hw-ok-bg)]', dot: 'bg-[var(--hw-ok)]'  },
+  warning:  { label: 'ระวัง ↑', color: 'text-[var(--hw-warn)]',        bg: 'bg-[var(--hw-warn-bg)]',           dot: 'bg-yellow-500'         },
   critical: { label: 'สูง ↑',   color: 'text-red-600',           bg: 'bg-red-100',              dot: 'bg-red-500'            },
 }
 
@@ -56,7 +56,7 @@ function getCategoryKey(testName: string): string {
   return 'other'
 }
 
-const inputClass = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green)]'
+const inputClass = 'w-full border border-[var(--border)] rounded-[10px] px-4 py-3 text-sm bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]'
 const labelClass = 'text-sm text-[var(--muted)] mb-1.5 block font-medium'
 
 export default function LabResultsPage() {
@@ -121,17 +121,17 @@ export default function LabResultsPage() {
     const diff = latest.value - prev.value
     if (Math.abs(diff) < 0.1) return { Icon: IconMinus, color: 'text-[var(--muted)]', text: '' }
     if (diff > 0) return { Icon: IconTrendingUp, color: 'text-red-500', text: '+' + diff.toFixed(1) }
-    return { Icon: IconTrendingDown, color: 'text-[var(--hw-green-dk)]', text: diff.toFixed(1) }
+    return { Icon: IconTrendingDown, color: 'text-[var(--hw-accent)]', text: diff.toFixed(1) }
   }
 
   if (loading) return (
     <div className="flex items-center justify-center py-24">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin"/>
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin"/>
     </div>
   )
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-6 pb-10">
+    <div className="max-w-lg lg:max-w-3xl mx-auto px-5 py-6 lg:py-8 pb-10">
 
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
@@ -140,19 +140,19 @@ export default function LabResultsPage() {
         </Link>
         <div>
           <p className="text-sm text-[var(--muted)]">{'สมุดสุขภาพ'}</p>
-          <h1 className="text-xl font-bold">{'ประวัติผลตรวจ'}</h1>
+          <h1 className="hw-title">{'ประวัติผลตรวจ'}</h1>
         </div>
       </div>
 
       <div className="space-y-4">
 
         {pending.length > 0 && (
-          <div className="bg-[var(--hw-yellow-bg)] border border-yellow-200 rounded-[14px] p-4">
-            <div className="flex items-center gap-2 mb-2"><IconClock size={16} className="text-yellow-500"/><p className="text-sm font-medium text-yellow-600">{'รอการยืนยันจากคลินิก ('}{pending.length}{')'}</p></div>
+          <div className="bg-[var(--hw-yellow-bg)] border border-[var(--hw-warn)]/25 rounded-[14px] p-4">
+            <div className="flex items-center gap-2 mb-2"><IconClock size={16} className="text-[var(--hw-warn)]"/><p className="text-sm font-medium text-[var(--hw-warn)]">{'รอการยืนยันจากคลินิก ('}{pending.length}{')'}</p></div>
             {pending.map(rec => (
-              <div key={rec.id} className="flex items-center justify-between py-1.5 border-b border-yellow-100 last:border-0">
+              <div key={rec.id} className="flex items-center justify-between py-1.5 border-b border-[var(--hw-warn)]/25 last:border-0">
                 <p className="text-sm">{rec.test_name}</p>
-                <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">{'รอยืนยัน'}</span>
+                <span className="text-xs bg-[var(--hw-warn-bg)] text-[var(--hw-warn)] px-2 py-0.5 rounded-full">{'รอยืนยัน'}</span>
               </div>
             ))}
           </div>
@@ -213,9 +213,9 @@ export default function LabResultsPage() {
                               </div>
                             </div>
                             {isInfoOpen && info && (
-                              <div className="mx-4 mb-3 bg-[var(--hw-blue-bg)] rounded-xl p-3">
-                                <p className="text-xs font-medium text-[var(--hw-blue-dk)] mb-1">{info.desc}</p>
-                                <p className="text-xs text-[var(--hw-blue)]">{'💡 '}{info.tip}</p>
+                              <div className="mx-4 mb-3 bg-[var(--hw-accent-bg)] rounded-xl p-3">
+                                <p className="text-xs font-medium text-[var(--hw-accent-dk)] mb-1">{info.desc}</p>
+                                <p className="text-xs text-[var(--hw-accent)]">{'💡 '}{info.tip}</p>
                               </div>
                             )}
                           </div>
@@ -236,7 +236,7 @@ export default function LabResultsPage() {
                     <button key={test} onClick={() => setSelectedChart(test)}
                       className={"text-xs px-3 py-1.5 rounded-full font-medium transition-colors " +
                         (selectedChart === test ? 'text-white' : 'bg-[var(--background)] text-[var(--muted)]')}
-                      style={selectedChart === test ? { background: 'var(--hw-green)' } : {}}>
+                      style={selectedChart === test ? { background: 'var(--hw-accent)' } : {}}>
                       {test}
                     </button>
                   ))}
@@ -251,7 +251,7 @@ export default function LabResultsPage() {
                       {chartData[0]?.ref_max && (
                         <ReferenceLine y={chartData[0].ref_max} stroke="#ef4444" strokeDasharray="4 4" label={{ value: 'เกณฑ์', fontSize: 9, fill: '#ef4444' }}/>
                       )}
-                      <Line type="monotone" dataKey="value" stroke="var(--hw-green-dk)" strokeWidth={2} dot={{ fill: 'var(--hw-green-dk)', r: 4 }}/>
+                      <Line type="monotone" dataKey="value" stroke="var(--hw-accent)" strokeWidth={2} dot={{ fill: 'var(--hw-accent)', r: 4 }}/>
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -271,7 +271,7 @@ export default function LabResultsPage() {
                   <div key={date} className={idx < dates.length - 1 ? 'border-b border-[var(--border)]' : ''}>
                     <button className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-[var(--background)]"
                       onClick={() => setExpandedDates(p => ({...p, [date]: !p[date]}))}>
-                      <div className={"w-2.5 h-2.5 rounded-full flex-shrink-0 " + (abnormal > 0 ? 'bg-red-400' : 'bg-[var(--hw-green)]')}/>
+                      <div className={"w-2.5 h-2.5 rounded-full flex-shrink-0 " + (abnormal > 0 ? 'bg-red-400' : 'bg-[var(--hw-ok)]')}/>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium">{thDate(date)}</p>
                         <p className="text-xs text-[var(--muted)] mt-0.5">

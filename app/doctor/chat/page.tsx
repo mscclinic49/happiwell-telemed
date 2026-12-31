@@ -128,7 +128,7 @@ export default function DoctorChatPage() {
         ${active ? 'hidden md:flex md:w-72' : 'flex-1 md:w-72 md:flex-none'}`}>
         <div className="px-4 py-4 border-b border-[var(--border)] flex-shrink-0">
           <div className="flex items-center gap-2">
-            <IconMessageCircle2 size={18} className="text-[var(--hw-green-dk)]" />
+            <IconMessageCircle2 size={18} className="text-[var(--hw-accent)]" />
             <span className="font-bold text-sm">{'แชท'}</span>
           </div>
         </div>
@@ -152,9 +152,9 @@ export default function DoctorChatPage() {
                 return (
                   <button key={c.id} onClick={() => setActive(c)}
                     className={`w-full text-left flex items-center gap-3 px-3 py-3 rounded-[10px] transition-colors
-                      ${isActive ? 'bg-[var(--hw-green-dk)]/15' : 'hover:bg-[var(--hw-green-dk)]/10'}`}>
-                    <div className="w-10 h-10 rounded-full bg-[var(--hw-green-dk)]/15 flex items-center justify-center flex-shrink-0 relative">
-                      <IconUser size={18} className="text-[var(--hw-green-dk)]" />
+                      ${isActive ? 'bg-[var(--hw-accent)]/15' : 'hover:bg-[var(--hw-accent)]/10'}`}>
+                    <div className="w-10 h-10 rounded-full bg-[var(--hw-accent)]/15 flex items-center justify-center flex-shrink-0 relative">
+                      <IconUser size={18} className="text-[var(--hw-accent)]" />
                       {(c.unread ?? 0) > 0 && (
                         <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[9px] rounded-full flex items-center justify-center font-bold">
                           {(c.unread ?? 0) > 9 ? '9+' : c.unread}
@@ -162,7 +162,7 @@ export default function DoctorChatPage() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className={`text-sm truncate ${isActive ? 'text-[var(--hw-green-dk)] font-semibold' : 'text-[var(--foreground)] font-medium'}`}>
+                      <div className={`text-sm truncate ${isActive ? 'text-[var(--hw-accent)] font-semibold' : 'text-[var(--foreground)] font-medium'}`}>
                         {name}
                       </div>
                       {c.lastMsg && (
@@ -190,14 +190,14 @@ export default function DoctorChatPage() {
             <button className="md:hidden p-1.5 -ml-1 text-[var(--muted)]" onClick={() => setActive(null)}>
               ←
             </button>
-            <div className="w-9 h-9 rounded-full bg-[var(--hw-green-dk)]/15 flex items-center justify-center flex-shrink-0">
-              <IconUser size={16} className="text-[var(--hw-green-dk)]" />
+            <div className="w-9 h-9 rounded-full bg-[var(--hw-accent)]/15 flex items-center justify-center flex-shrink-0">
+              <IconUser size={16} className="text-[var(--hw-accent)]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm text-[var(--foreground)] truncate">{patientName(active)}</div>
               {active.appointment_id && (
                 <a href={`/doctor/appointments/${active.appointment_id}`}
-                  className="text-xs text-[var(--hw-green-dk)] hover:underline">
+                  className="text-xs text-[var(--hw-accent)] hover:underline">
                   {'ดูห้องตรวจ →'}
                 </a>
               )}
@@ -232,7 +232,7 @@ export default function DoctorChatPage() {
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
               placeholder={'พิมพ์ข้อความ...'}
-              className="flex-1 px-3 py-2 rounded-[10px] border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]" />
+              className="flex-1 px-3 py-2 rounded-[10px] border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-accent)]" />
             <button onClick={sendMessage} disabled={!input.trim() || sending}
               className="w-9 h-9 rounded-[10px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] flex items-center justify-center disabled:opacity-40 flex-shrink-0">
               <IconSend size={16} />

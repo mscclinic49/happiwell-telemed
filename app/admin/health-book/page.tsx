@@ -113,8 +113,8 @@ export default function AdminHealthBookPage() {
   return (
     <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center gap-2 mb-1">
-        <IconBook2 size={20} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-lg font-bold">{'อนุมัติสมุดสุขภาพ'}</h1>
+        <IconBook2 size={20} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'อนุมัติสมุดสุขภาพ'}</h1>
         {totalPending > 0 && (
           <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">{totalPending}</span>
         )}
@@ -132,7 +132,7 @@ export default function AdminHealthBookPage() {
             <span>{t.emoji}</span>{t.label}
             {counts[t.key] > 0 && (
               <span className={'text-xs font-bold px-1.5 rounded-full ' +
-                (tab === t.key ? 'bg-white/30 text-white' : 'bg-red-500/15 text-red-400')}>
+                (tab === t.key ? 'bg-white/30 text-white' : 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]')}>
                 {counts[t.key]}
               </span>
             )}
@@ -142,7 +142,7 @@ export default function AdminHealthBookPage() {
 
       {loading ? (
         <div className="flex justify-center py-16">
-          <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
         <div className="space-y-3">
@@ -225,7 +225,7 @@ function PendingCard({ patient, date, children, onApprove, onReject }: {
   return (
     <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4">
       <div className="flex items-center gap-1.5 mb-2">
-        <span className="text-xs font-semibold text-[var(--hw-green-dk)] bg-[var(--hw-green-dk)]/10 px-2 py-0.5 rounded-full">{patient}</span>
+        <span className="text-xs font-semibold text-[var(--hw-accent)] bg-[var(--hw-accent)]/10 px-2 py-0.5 rounded-full">{patient}</span>
         <span className="flex items-center gap-1 text-xs text-[var(--muted)]">
           <IconClock size={10} />{thDate(date)}
         </span>

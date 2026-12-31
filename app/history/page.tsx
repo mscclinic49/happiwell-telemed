@@ -22,11 +22,11 @@ type Appt = {
 }
 
 const STATUS_CFG: Record<string, { label: string; color: string; bg: string; Icon: typeof IconClock }> = {
-  pending:   { label: 'รอการยืนยัน', color: '#c47f00', bg: '#faeeda', Icon: IconClock },
-  confirmed: { label: 'ยืนยันแล้ว',  color: 'var(--hw-blue)', bg: '#e6f1fb', Icon: IconCheck },
-  completed: { label: 'เสร็จสิ้น',   color: 'var(--hw-green)', bg: '#e8f7f3', Icon: IconCheck },
-  cancelled: { label: 'ยกเลิก',      color: '#64748b', bg: '#f1f5f9', Icon: IconX },
-  no_show:   { label: 'ไม่มาตามนัด', color: '#dc2626', bg: '#fee2e2', Icon: IconAlertCircle },
+  pending:   { label: 'รอการยืนยัน', color: 'var(--hw-warn)', bg: 'var(--hw-warn-bg)', Icon: IconClock },
+  confirmed: { label: 'ยืนยันแล้ว',  color: 'var(--hw-accent)', bg: 'var(--hw-accent-bg)', Icon: IconCheck },
+  completed: { label: 'เสร็จสิ้น',   color: 'var(--hw-ok)', bg: 'var(--hw-ok-bg)', Icon: IconCheck },
+  cancelled: { label: 'ยกเลิก',      color: 'var(--muted)', bg: 'var(--border)', Icon: IconX },
+  no_show:   { label: 'ไม่มาตามนัด', color: 'var(--hw-danger)', bg: 'var(--hw-red-bg)', Icon: IconAlertCircle },
 }
 
 export default function HistoryPage() {
@@ -49,10 +49,10 @@ export default function HistoryPage() {
   }, [user])
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 pb-8">
+    <div className="max-w-2xl lg:max-w-5xl mx-auto px-5 py-6 lg:py-8 pb-8">
       <div className="flex items-center gap-3 mb-6">
-        <IconCalendarClock size={22} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-xl font-bold">{'ประวัติการปรึกษา'}</h1>
+        <IconCalendarClock size={22} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'ประวัติการปรึกษา'}</h1>
       </div>
 
       {loading && (
@@ -68,7 +68,7 @@ export default function HistoryPage() {
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         {appts.map(a => {
           const cfg = STATUS_CFG[a.status] ?? STATUS_CFG.pending
           const dt = new Date(a.scheduled_at)
@@ -83,7 +83,7 @@ export default function HistoryPage() {
               <div className="flex items-start justify-between gap-3 mb-3 last:mb-0">
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center gap-1.5 font-semibold text-sm">
-                    <IconStethoscope size={14} className="text-[var(--hw-green-dk)] flex-shrink-0" />
+                    <IconStethoscope size={14} className="text-[var(--hw-accent)] flex-shrink-0" />
                     <span className="truncate">{a.hw_doctors?.full_name ?? 'แพทย์'}</span>
                   </div>
                   <div className="text-xs text-[var(--muted)]">
@@ -106,8 +106,7 @@ export default function HistoryPage() {
                 {canJoin && (
                   <Link
                     href={`/consult/${a.id}`}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--hw-on-primary)]"
-                    style={{ background: 'var(--hw-primary)' }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)]"
                   >
                     <IconVideo size={13} />
                     {'เข้าห้องปรึกษา'}
@@ -117,7 +116,7 @@ export default function HistoryPage() {
                   <Link
                     href={hasDigitalRx ? `/rx/${a.hw_rx[0].id}/print` : '/prescriptions'}
                     target={hasDigitalRx ? '_blank' : undefined}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--hw-mint-bg)] transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--hw-accent-bg)] transition-colors"
                   >
                     <IconPill size={13} />
                     {'ดูใบสั่งยา'}

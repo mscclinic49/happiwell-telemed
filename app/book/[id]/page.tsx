@@ -1,5 +1,6 @@
 'use client'
 
+import { doctorInitials } from '@/lib/initials'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -12,10 +13,6 @@ import {
 } from '@/lib/slots'
 
 type Doctor = { id: string; full_name: string; specialty: string | null; avatar_url: string | null }
-
-function initials(name: string) {
-  return name.replace(/^(นพ\.|พญ\.|ทพ\.|ทพญ\.)\s*/, '').slice(0, 2)
-}
 
 export default function BookPage() {
   const { id } = useParams<{ id: string }>()
@@ -101,7 +98,7 @@ export default function BookPage() {
     return (
       <div className="max-w-lg mx-auto px-5 py-16 text-center">
         <p className="text-sm text-[var(--muted)] mb-4">{'ไม่พบข้อมูลแพทย์ท่านนี้'}</p>
-        <Link href="/doctors" className="text-sm font-semibold text-[var(--hw-green-dk)]">{'กลับไปเลือกแพทย์'}</Link>
+        <Link href="/doctors" className="text-sm font-semibold text-[var(--hw-accent)]">{'กลับไปเลือกแพทย์'}</Link>
       </div>
     )
   }
@@ -109,12 +106,12 @@ export default function BookPage() {
   const hasAnyDay = dates.some(d => d.open)
 
   return (
-    <div className="max-w-lg mx-auto px-5 pt-5">
+    <div className="max-w-lg lg:max-w-3xl mx-auto px-5 pt-5">
       <Link href={`/doctors/${doctor.id}`} className="inline-flex items-center gap-1 text-sm text-[var(--muted)] mb-4 hover:text-[var(--foreground)]">
         <IconChevronLeft size={16} />{'ข้อมูลแพทย์'}
       </Link>
 
-      <h1 className="font-display text-[1.6rem] font-semibold leading-tight mb-4">{'นัดปรึกษาแพทย์ออนไลน์'}</h1>
+      <h1 className="hw-title mb-4">{'นัดปรึกษาแพทย์ออนไลน์'}</h1>
 
       {/* Doctor */}
       <div className="flex items-center gap-3 mb-7">
@@ -122,14 +119,14 @@ export default function BookPage() {
           <Image src={doctor.avatar_url} alt={doctor.full_name} width={52} height={52}
             className="rounded-full object-cover object-top flex-shrink-0" style={{ width: 52, height: 52 }} />
         ) : (
-          <div className="w-[52px] h-[52px] rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] flex items-center justify-center font-bold flex-shrink-0">
-            {initials(doctor.full_name)}
+          <div className="w-[52px] h-[52px] rounded-full hw-avatar-grad flex items-center justify-center flex-shrink-0">
+            {doctorInitials(doctor.full_name)}
           </div>
         )}
         <div className="min-w-0">
           <div className="font-semibold leading-snug truncate">{doctor.full_name}</div>
           <div className="text-sm text-[var(--muted)] flex items-center gap-1.5">
-            <IconVideo size={14} className="text-[var(--hw-green-dk)]" />
+            <IconVideo size={14} className="text-[var(--hw-accent)]" />
             {doctor.specialty ? `${doctor.specialty} · ` : ''}{`วิดีโอคอล ${SLOT_MINUTES} นาที`}
           </div>
         </div>
@@ -157,11 +154,11 @@ export default function BookPage() {
                   <button key={d.date} type="button" role="radio" aria-checked={selected}
                     disabled={!d.open}
                     onClick={() => { setDate(d.date); setSlot(null); setError(null) }}
-                    className={`snap-start flex-shrink-0 w-[60px] rounded-[14px] py-2.5 flex flex-col items-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hw-green-dk)] ${
+                    className={`snap-start flex-shrink-0 w-[60px] rounded-[14px] py-2.5 flex flex-col items-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hw-accent)] ${
                       selected
                         ? 'bg-[var(--hw-primary)] border-transparent text-[var(--hw-on-primary)]'
                         : d.open
-                          ? 'bg-[var(--card-bg)] border-[var(--border)] hover:border-[var(--hw-green-dk)]'
+                          ? 'bg-[var(--card-bg)] border-[var(--border)] hover:border-[var(--hw-accent)]'
                           : 'bg-transparent border-dashed border-[var(--border)] text-[var(--muted)] opacity-60 cursor-not-allowed'
                     }`}>
                     <span className={`text-xs ${selected ? 'opacity-80' : 'text-[var(--muted)]'}`}>
@@ -198,12 +195,12 @@ export default function BookPage() {
                         return (
                           <button key={s.iso} type="button" role="radio" aria-checked={selected} disabled={disabled}
                             onClick={() => { setSlot(s); setError(null) }}
-                            className={`py-2.5 rounded-[10px] text-sm font-medium tabular-nums border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hw-green-dk)] ${
+                            className={`py-2.5 rounded-[10px] text-sm font-medium tabular-nums border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hw-accent)] ${
                               selected
                                 ? 'bg-[var(--hw-primary)] border-transparent text-[var(--hw-on-primary)]'
                                 : disabled
                                   ? 'border-transparent bg-[var(--background)] text-[var(--muted)] line-through opacity-50 cursor-not-allowed'
-                                  : 'bg-[var(--card-bg)] border-[var(--border)] hover:border-[var(--hw-green-dk)]'
+                                  : 'bg-[var(--card-bg)] border-[var(--border)] hover:border-[var(--hw-accent)]'
                             }`}>
                             {s.time}
                           </button>
@@ -221,7 +218,7 @@ export default function BookPage() {
             <p className="text-xs text-[var(--muted)] mb-2">{'ไม่บังคับ — ช่วยให้แพทย์เตรียมตัวก่อนคุย'}</p>
             <textarea id="symptoms" value={symptoms} onChange={e => setSymptoms(e.target.value)} maxLength={500} rows={3}
               placeholder="เช่น ไอ มีเสมหะ 3 วัน ไม่มีไข้"
-              className="w-full px-4 py-3 rounded-[12px] border border-[var(--border)] bg-[var(--card-bg)] text-sm resize-none focus:outline-none focus:border-[var(--hw-green-dk)]" />
+              className="w-full px-4 py-3 rounded-[12px] border border-[var(--border)] bg-[var(--card-bg)] text-sm resize-none focus:outline-none focus:border-[var(--hw-accent)]" />
           </section>
 
           {error && (
@@ -247,7 +244,7 @@ export default function BookPage() {
               )}
             </div>
             <button type="button" onClick={submit} disabled={!slot || submitting}
-              className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-[var(--hw-on-primary)] bg-[var(--hw-primary)] disabled:opacity-40 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hw-green-dk)]">
+              className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-[var(--hw-on-primary)] bg-[var(--hw-primary)] disabled:opacity-40 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hw-accent)]">
               {submitting && <IconLoader2 size={16} className="animate-spin" />}
               {submitting ? 'กำลังจอง' : 'ยืนยันนัด'}
             </button>

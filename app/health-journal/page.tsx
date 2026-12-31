@@ -75,19 +75,18 @@ export default function HealthJournalPage() {
     setDeleting(null)
   }
 
-  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-green-dk)]'
+  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-accent)]'
 
   return (
     <div className="max-w-2xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <IconBook2 size={22} className="text-[var(--hw-green-dk)]" />
-          <h1 className="text-xl font-bold">{'สมุดบันทึกสุขภาพ'}</h1>
+          <IconBook2 size={22} className="text-[var(--hw-accent)]" />
+          <h1 className="hw-title">{'สมุดบันทึกสุขภาพ'}</h1>
         </div>
         <button
           onClick={() => { setShowForm(v => !v); setError(null) }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
-          style={{ background: 'var(--hw-primary)' }}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
         >
           {showForm ? <IconX size={16} /> : <IconPlus size={16} />}
           {showForm ? 'ยกเลิก' : 'เพิ่มบันทึก'}
@@ -133,7 +132,7 @@ export default function HealthJournalPage() {
             </div>
           )}
 
-          <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity" style={{ background: 'var(--hw-primary)' }}>
+          <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
         </form>
@@ -177,7 +176,7 @@ export default function HealthJournalPage() {
             {(e.weight_kg || e.blood_pressure || e.temperature_c) && (
               <div className="flex flex-wrap gap-2">
                 {e.weight_kg && (
-                  <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-[var(--hw-blue-bg)] text-blue-700">
+                  <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]">
                     <IconScale size={11} />{e.weight_kg} กก.
                   </span>
                 )}
@@ -187,7 +186,7 @@ export default function HealthJournalPage() {
                   </span>
                 )}
                 {e.temperature_c && (
-                  <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-[var(--hw-peach-bg)] text-yellow-700">
+                  <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-[var(--hw-peach-bg)] text-[var(--hw-warn)]">
                     <IconTemperature size={11} />{e.temperature_c}°C
                   </span>
                 )}

@@ -50,7 +50,7 @@ export default function ConsentPage() {
   return (
     <main className="min-h-screen p-6 max-w-md mx-auto">
       <div className="mt-8 mb-6">
-        <h1 className="text-2xl font-bold mb-1">การยินยอมใช้บริการ</h1>
+        <h1 className="hw-title mb-1">การยินยอมใช้บริการ</h1>
         <p className="text-sm text-gray-600 dark:text-gray-400">กรุณาอ่านและยืนยันทุกข้อก่อนเริ่มใช้งาน</p>
       </div>
 
@@ -60,7 +60,7 @@ export default function ConsentPage() {
             key={c.key}
             className={`flex gap-3 p-4 border rounded-lg cursor-pointer transition-colors ${
               checked[c.key]
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+                ? 'border-[var(--hw-accent)] bg-[var(--hw-accent-bg)]'
                 : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'
             }`}
           >
@@ -92,7 +92,7 @@ export default function ConsentPage() {
       <button
         onClick={handleSubmit}
         disabled={!allChecked || submitting}
-        className="w-full bg-blue-600 text-white py-3 rounded-full font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full bg-[var(--hw-primary)] text-white py-3 rounded-full font-medium hover:bg-[var(--hw-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {submitting ? 'กำลังบันทึก...' : 'ยืนยันการยินยอมทั้งหมด'}
       </button>

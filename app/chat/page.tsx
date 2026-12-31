@@ -56,7 +56,7 @@ function ChatContent() {
 
   return (
     <div className="max-w-lg mx-auto px-5 py-6 pb-10">
-      <h1 className="font-display text-2xl font-semibold mb-5">{'แชท'}</h1>
+      <h1 className="hw-title mb-5">{'แชท'}</h1>
 
       <a href={LINE_OA} target="_blank" rel="noopener noreferrer"
         className="flex items-center gap-4 rounded-[16px] p-4 bg-[#06C755] text-white mb-8">

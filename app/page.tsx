@@ -25,18 +25,18 @@ type Vitals = {
 }
 
 const getBpSt = (s: number) =>
-  s <= 120 ? { label:'ปกติ', color:'text-[var(--hw-green-dk)]', bg:'bg-[var(--hw-mint-bg)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' }
-  : s <= 139 ? { label:'ระวัง', color:'text-yellow-600', bg:'bg-yellow-50', badge:'bg-yellow-100 text-yellow-700' }
+  s <= 120 ? { label:'ปกติ', color:'text-[var(--hw-ok)]', bg:'bg-[var(--hw-ok-bg)]', badge:'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' }
+  : s <= 139 ? { label:'ระวัง', color:'text-[var(--hw-warn)]', bg:'bg-[var(--hw-warn-bg)]', badge:'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]' }
   : { label:'สูง', color:'text-red-600', bg:'bg-red-50', badge:'bg-red-100 text-red-700' }
 
 const getDtxSt = (v: number) =>
-  v <= 99  ? { label:'ปกติ', color:'text-[var(--hw-green-dk)]', bg:'bg-[var(--hw-mint-bg)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' }
-  : v <= 125 ? { label:'ระวัง', color:'text-yellow-600', bg:'bg-yellow-50', badge:'bg-yellow-100 text-yellow-700' }
+  v <= 99  ? { label:'ปกติ', color:'text-[var(--hw-ok)]', bg:'bg-[var(--hw-ok-bg)]', badge:'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' }
+  : v <= 125 ? { label:'ระวัง', color:'text-[var(--hw-warn)]', bg:'bg-[var(--hw-warn-bg)]', badge:'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]' }
   : { label:'สูง', color:'text-red-600', bg:'bg-red-50', badge:'bg-red-100 text-red-700' }
 
 const getBmiSt = (b: number) =>
-  b < 23 ? { label:'ปกติ', color:'text-[var(--hw-green-dk)]', badge:'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' }
-  : b < 25 ? { label:'น้ำหนักเกิน', color:'text-yellow-600', badge:'bg-yellow-100 text-yellow-700' }
+  b < 23 ? { label:'ปกติ', color:'text-[var(--hw-ok)]', badge:'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' }
+  : b < 25 ? { label:'น้ำหนักเกิน', color:'text-[var(--hw-warn)]', badge:'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]' }
   : { label:'อ้วน', color:'text-red-600', badge:'bg-red-100 text-red-700' }
 
 const getTrend = (cur: number, prev: number | null) => {
@@ -45,7 +45,7 @@ const getTrend = (cur: number, prev: number | null) => {
   if (Math.abs(d) < 1) return { Icon: IconMinus, color: 'text-[var(--muted)]', text: '' }
   return d > 0
     ? { Icon: IconTrendingUp, color: 'text-red-400', text: '+' + d.toFixed(0) }
-    : { Icon: IconTrendingDown, color: 'text-[var(--hw-green-dk)]', text: d.toFixed(0) }
+    : { Icon: IconTrendingDown, color: 'text-[var(--hw-accent)]', text: d.toFixed(0) }
 }
 
 function minutesUntil(iso: string, now: number) {
@@ -224,17 +224,22 @@ export default function Dashboard() {
   const hasVitals = vitals.lastBp || vitals.lastDtx != null || bmi
 
   const today = bkkDate(new Date(now))
+  const pulse = vitals.lastBp?.pulse
+  const pulseOk = !!pulse && pulse >= 60 && pulse <= 100
   const [next, ...later] = upcoming
 
   return (
-    <div className="max-w-lg mx-auto px-5 py-6 pb-10 space-y-6">
+    <div className="max-w-lg lg:max-w-5xl mx-auto px-5 py-6 lg:py-8 pb-10 space-y-6">
 
       {/* Greeting */}
       <header>
-        <h1 className="font-display text-[1.7rem] font-semibold leading-tight">{firstName ? `สวัสดี คุณ${firstName}` : 'สวัสดี'}</h1>
+        <h1 className="hw-title">{'สวัสดี '}{firstName && <span className="hw-grad-text">{`คุณ${firstName}`}</span>}</h1>
         <p className="text-sm text-[var(--muted)]">{`วัน${DAY_LONG[dayOfWeek(today)]} ${thDate(today)}`}</p>
       </header>
 
+      {/* คอม: นัดซ้าย สุขภาพขวา · มือถือ: เรียงลงมา */}
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8 items-start">
+      <div className="space-y-6 min-w-0">
       {/* ── นัดถัดไป หรือชวนนัด ── */}
       {next ? (
         <section aria-labelledby="next-appt">
@@ -243,20 +248,20 @@ export default function Dashboard() {
             onCancelled={id => setUpcoming(prev => prev.filter(a => a.id !== id))} />
         </section>
       ) : (
-        <section className="rounded-[18px] bg-[var(--hw-primary)] text-[var(--hw-on-primary)] p-5 overflow-hidden relative">
+        <section className="rounded-[24px] hw-hero p-6 overflow-hidden relative">
           <div className="flex -space-x-3 mb-4">
             {doctorFaces.map((src, i) => (
               <Image key={i} src={src} alt="" width={44} height={44}
-                className="rounded-full object-cover object-top border-2 border-[var(--hw-primary)]" style={{ width: 44, height: 44 }} />
+                className="rounded-full object-cover object-top border-2 border-white" style={{ width: 44, height: 44 }} />
             ))}
           </div>
           <h2 className="font-display text-xl font-semibold mb-1">{'ปรึกษาแพทย์ผ่านวิดีโอ จากที่บ้าน'}</h2>
           <p className="text-sm opacity-85 mb-5">{'เลือกแพทย์ วัน และเวลาที่สะดวก ใช้เวลาจองไม่ถึงนาที'}</p>
           <div className="flex gap-2">
-            <Link href="/doctors" className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full bg-[var(--hw-on-primary)] text-[var(--hw-primary)] font-semibold text-sm">
+            <Link href="/doctors" className="flex-1 flex items-center justify-center gap-2 py-3 rounded-[14px] font-display bg-white text-[#2F3FA8] font-semibold text-sm">
               <IconStethoscope size={18} />{'นัดแพทย์'}
             </Link>
-            <Link href="/chat" className="flex items-center justify-center gap-2 px-4 py-3 rounded-full border border-current/40 font-semibold text-sm">
+            <Link href="/chat" className="flex items-center justify-center gap-2 px-4 py-3 rounded-[14px] font-display border border-white/40 font-semibold text-sm">
               <IconMessageCircle2 size={18} />{'ถามคลินิก'}
             </Link>
           </div>
@@ -266,13 +271,13 @@ export default function Dashboard() {
       {/* ── นัดอื่นที่กำลังจะถึง ── */}
       {later.length > 0 && (
         <section>
-          <h2 className="font-semibold text-sm mb-2.5">{'นัดอื่นที่กำลังจะถึง'}</h2>
+          <h2 className="font-semibold text-base mb-2.5">{'นัดอื่นที่กำลังจะถึง'}</h2>
           <ul className="rounded-[14px] border border-[var(--border)] bg-[var(--card-bg)] divide-y divide-[var(--border)]">
             {later.map(a => {
               const d = bkkDate(new Date(a.scheduled_at))
               return (
                 <li key={a.id} className="flex items-center gap-3 px-4 py-3">
-                  <IconCalendarClock size={18} className="text-[var(--hw-green-dk)] flex-shrink-0" />
+                  <IconCalendarClock size={18} className="text-[var(--hw-accent)] flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold">{`${dateLabel(d)} ${bkkTime(a.scheduled_at)} น.`}</div>
                     <div className="text-xs text-[var(--muted)] truncate">{a.hw_doctors?.full_name}</div>
@@ -285,24 +290,26 @@ export default function Dashboard() {
       )}
 
       {next && (
-        <Link href="/doctors" className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--card-bg)] px-4 py-3.5 hover:border-[var(--hw-green-dk)] transition-colors">
-          <IconStethoscope size={20} className="text-[var(--hw-green-dk)]" />
+        <Link href="/doctors" className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--card-bg)] px-4 py-3.5 hover:border-[var(--hw-accent)] transition-colors">
+          <IconStethoscope size={20} className="text-[var(--hw-accent)]" />
           <span className="flex-1 text-sm font-semibold">{'นัดแพทย์เพิ่ม'}</span>
           <IconChevronRight size={16} className="text-[var(--muted)]" />
         </Link>
       )}
 
+      </div>
+      <div className="space-y-6 min-w-0">
       {/* ── ค่าสุขภาพล่าสุด ── */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-sm">{'ค่าสุขภาพล่าสุด'}</h2>
+          <h2 className="font-semibold text-base">{'ค่าสุขภาพล่าสุด'}</h2>
           <button onClick={() => router.push('/health-book/record')}
-            className="text-xs text-[var(--hw-green-dk)]">{'ดูสมุดสุขภาพ →'}</button>
+            className="text-xs text-[var(--hw-accent)]">{'ดูสมุดสุขภาพ →'}</button>
         </div>
 
         {hasVitals ? (
           <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5 [&>*:last-child:nth-child(odd)]:col-span-2">
               {vitals.lastBp && bpSt && (
                 <button className={'rounded-xl p-3 text-left w-full ' + bpSt.bg} onClick={() => router.push('/health-book/record')}>
                   <p className="text-xs text-[var(--muted)] mb-1">{'ความดัน'}</p>
@@ -317,13 +324,13 @@ export default function Dashboard() {
                 </button>
               )}
               {vitals.lastBp?.pulse && (
-                <button className="rounded-xl p-3 bg-[var(--hw-mint-bg)] text-left w-full" onClick={() => router.push('/health-book/record')}>
+                <button className={`rounded-xl p-3 text-left w-full ${pulseOk ? 'bg-[var(--hw-ok-bg)]' : 'bg-[var(--hw-warn-bg)]'}`} onClick={() => router.push('/health-book/record')}>
                   <p className="text-xs text-[var(--muted)] mb-1">{'ชีพจร'}</p>
-                  <p className="text-lg font-bold text-[var(--hw-green-dk)]">
+                  <p className={`text-lg font-bold ${pulseOk ? 'text-[var(--hw-ok)]' : 'text-[var(--hw-warn)]'}`}>
                     {vitals.lastBp.pulse}<span className="text-xs font-normal text-[var(--muted)] ml-1">{'bpm'}</span>
                   </p>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] mt-1 inline-block">
-                    {vitals.lastBp.pulse >= 60 && vitals.lastBp.pulse <= 100 ? 'ปกติ' : 'ผิดปกติ'}
+                  <span className={`text-xs px-2 py-0.5 rounded-full mt-1 inline-block ${pulseOk ? 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' : 'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]'}`}>
+                    {pulseOk ? 'ปกติ' : 'ผิดปกติ'}
                   </span>
                 </button>
               )}
@@ -340,7 +347,7 @@ export default function Dashboard() {
                 </button>
               )}
               {bmi && bmiSt && (
-                <div className="rounded-xl p-3 bg-purple-50">
+                <div className={'rounded-xl p-3 ' + (bmiSt.color.includes('hw-ok') ? 'bg-[var(--hw-ok-bg)]' : bmiSt.color.includes('hw-warn') ? 'bg-[var(--hw-warn-bg)]' : bmiSt.color.includes('red') ? 'bg-[var(--hw-red-bg)]' : 'bg-[var(--hw-accent-bg)]')}>
                   <p className="text-xs text-[var(--muted)] mb-1">{'BMI'}</p>
                   <p className={'text-lg font-bold ' + bmiSt.color}>{bmi}</p>
                   <div className="flex items-center justify-between mt-1">
@@ -351,17 +358,17 @@ export default function Dashboard() {
               )}
             </div>
             <button onClick={() => router.push('/health-book')}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-[10px] border border-[var(--border)] text-xs text-[var(--muted)] hover:border-[var(--hw-green)] hover:text-[var(--hw-green)] transition-colors">
+              className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-[10px] border border-[var(--border)] text-xs text-[var(--muted)] hover:border-[var(--hw-accent)] hover:text-[var(--hw-accent)] transition-colors">
               {'ดูยา · ผลตรวจ · วัคซีน'}
               <IconChevronRight size={13}/>
             </button>
           </div>
         ) : (
           <button onClick={() => router.push('/health-book/record')}
-            className="w-full bg-[var(--card-bg)] border border-[var(--border)] border-dashed rounded-[14px] p-5 text-center hover:border-[var(--hw-green)] transition-colors">
+            className="w-full bg-[var(--card-bg)] border border-[var(--border)] border-dashed rounded-[14px] p-5 text-center hover:border-[var(--hw-accent)] transition-colors">
             <p className="text-2xl mb-1.5">{'📓'}</p>
             <p className="text-sm font-medium text-[var(--muted)]">{'ยังไม่มีข้อมูลสุขภาพ'}</p>
-            <p className="text-xs text-[var(--hw-green-dk)] mt-1">{'+ เริ่มบันทึกค่าน้ำตาล/ความดัน'}</p>
+            <p className="text-xs text-[var(--hw-accent)] mt-1">{'+ เริ่มบันทึกค่าน้ำตาล/ความดัน'}</p>
           </button>
         )}
       </section>
@@ -370,11 +377,11 @@ export default function Dashboard() {
       {latestRx && (
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <IconPill size={16} className="text-[var(--hw-green-dk)]" />
-            <h2 className="font-semibold text-sm">{'ใบสั่งยาล่าสุด'}</h2>
+            <IconPill size={16} className="text-[var(--hw-accent)]" />
+            <h2 className="font-semibold text-base">{'ใบสั่งยาล่าสุด'}</h2>
           </div>
           <Link href="/prescriptions"
-            className="flex items-center gap-4 bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 hover:border-[var(--hw-green)]/30 transition-colors">
+            className="flex items-center gap-4 bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 hover:border-[var(--hw-accent)]/30 transition-colors">
             <div className="w-10 h-10 rounded-full bg-[var(--hw-peach-bg)] flex items-center justify-center flex-shrink-0">
               <IconPill size={18} className="text-[var(--hw-orange)]" />
             </div>
@@ -384,14 +391,17 @@ export default function Dashboard() {
                 {latestRx.hw_doctors?.full_name} · {thDate(latestRx.issued_at)}
               </div>
             </div>
-            <span className="text-xs text-[var(--hw-green-dk)] font-medium flex-shrink-0">{'ดู →'}</span>
+            <span className="text-xs text-[var(--hw-accent)] font-medium flex-shrink-0">{'ดู →'}</span>
           </Link>
         </section>
       )}
 
-      <Link href="/history" className="flex items-center gap-3 text-sm text-[var(--muted)] hover:text-[var(--foreground)]">
-        <IconHistory size={18} />{'ดูประวัติการปรึกษาทั้งหมด'}<IconChevronRight size={14} className="ml-auto" />
+      <Link href="/history" className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--card-bg)] px-4 py-3.5 text-sm font-semibold hover:border-[var(--hw-accent)] transition-colors">
+        <IconHistory size={20} className="text-[var(--hw-accent)]" />{'ดูประวัติการปรึกษาทั้งหมด'}<IconChevronRight size={14} className="ml-auto" />
       </Link>
+
+      </div>
+      </div>
 
       {/* ── คลินิก ── */}
       <footer className="border-t border-[var(--border)] pt-5 text-xs text-[var(--muted)] space-y-2">

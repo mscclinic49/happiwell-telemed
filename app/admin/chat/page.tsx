@@ -87,7 +87,7 @@ function MsgContent({ content, isAdmin }: { content: string; isAdmin: boolean })
   return (
     <div className={`px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words ${
       isAdmin ? 'text-white rounded-br-sm' : 'bg-[var(--background)] border border-[var(--border)] rounded-bl-sm'
-    }`} style={isAdmin ? { background: 'var(--hw-green)' } : {}}>
+    }`} style={isAdmin ? { background: 'var(--hw-accent)' } : {}}>
       {content}
     </div>
   )
@@ -104,7 +104,7 @@ function VField({ label, value, onChange, placeholder, half, unit }: {
         <input
           type="text" inputMode="decimal" value={value} onChange={e => onChange(e.target.value)}
           placeholder={placeholder ?? '-'}
-          className="min-w-0 flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)]"
+          className="min-w-0 flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)]"
         />
         {unit && <span className="text-xs text-[var(--muted)] flex-shrink-0 w-7 text-right">{unit}</span>}
       </div>
@@ -343,7 +343,7 @@ export default function AdminChatPage() {
   const vitalsPanel = (
     <div className="flex flex-col h-full overflow-hidden bg-[var(--card-bg)] border-l border-[var(--border)] w-full">
       {/* Header */}
-      <div className="px-5 py-4 border-b border-[var(--border)] flex-shrink-0" style={{ background: 'var(--hw-green)' }}>
+      <div className="px-5 py-4 border-b border-[var(--border)] flex-shrink-0" style={{ background: 'var(--hw-accent)' }}>
         <div className="flex items-center gap-2">
           <IconHeart size={17} className="text-white" />
           <span className="text-sm font-bold text-white">{'ข้อมูลผู้รับบริการ'}</span>
@@ -383,12 +383,12 @@ export default function AdminChatPage() {
               <input type="text" inputMode="numeric" value={vitals.bp_systolic}
                 onChange={e => setVitals(p => ({ ...p, bp_systolic: e.target.value }))}
                 placeholder="120"
-                className="min-w-0 flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)] text-center" />
+                className="min-w-0 flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)] text-center" />
               <span className="text-[var(--muted)] font-bold flex-shrink-0">{'/'}</span>
               <input type="text" inputMode="numeric" value={vitals.bp_diastolic}
                 onChange={e => setVitals(p => ({ ...p, bp_diastolic: e.target.value }))}
                 placeholder="80"
-                className="min-w-0 flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)] text-center" />
+                className="min-w-0 flex-1 px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)] text-center" />
               <span className="text-xs text-[var(--muted)] flex-shrink-0 w-10">{'mmHg'}</span>
             </div>
           </div>
@@ -411,7 +411,7 @@ export default function AdminChatPage() {
           <textarea value={vitals.drug_allergy} onChange={e => setVitals(p => ({ ...p, drug_allergy: e.target.value }))}
             placeholder="ระบุยาที่แพ้ หรือ ไม่มี"
             rows={2}
-            className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
+            className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)] resize-none" />
         </div>
 
         {/* CC */}
@@ -420,7 +420,7 @@ export default function AdminChatPage() {
           <textarea value={vitals.cc} onChange={e => setVitals(p => ({ ...p, cc: e.target.value }))}
             placeholder="อาการที่มาพบแพทย์..."
             rows={3}
-            className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
+            className="w-full px-3 py-2 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)] resize-none" />
         </div>
       </div>
 
@@ -428,7 +428,7 @@ export default function AdminChatPage() {
       <div className="px-5 py-4 border-t border-[var(--border)] flex-shrink-0 space-y-2">
         <button onClick={saveVitals} disabled={saving}
           className="w-full py-2 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50 transition-all"
-          style={{ background: saved ? '#059669' : 'var(--hw-green)' }}>
+          style={{ background: saved ? 'var(--hw-ok)' : 'var(--hw-accent)' }}>
           {saving ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   : saved ? <IconCheck size={15} /> : null}
           {saving ? 'กำลังบันทึก...' : saved ? 'บันทึกแล้ว' : 'บันทึก Vitals'}
@@ -452,11 +452,11 @@ export default function AdminChatPage() {
         {/* Mobile: tab toggle */}
         <div className="flex lg:hidden gap-1 text-xs">
           <button onClick={() => setVitalsTab('chat')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'chat' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10'}`}>
+            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'chat' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--hw-accent)]/10'}`}>
             {'แชท'}
           </button>
           <button onClick={() => setVitalsTab('vitals')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'vitals' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10'}`}>
+            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${vitalsTab === 'vitals' ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--hw-accent)]/10'}`}>
             {'Vitals'}
           </button>
         </div>
@@ -493,19 +493,19 @@ export default function AdminChatPage() {
           <div className="flex items-end gap-2 px-4 py-3 border-t border-[var(--border)] bg-[var(--card-bg)] flex-shrink-0">
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={uploadImage} />
             <button onClick={() => fileRef.current?.click()} disabled={uploading}
-              className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 border border-[var(--border)] bg-[var(--background)] text-[var(--muted)] hover:text-[var(--hw-green-dk)] hover:border-[var(--hw-green-dk)] transition-colors disabled:opacity-40">
+              className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 border border-[var(--border)] bg-[var(--background)] text-[var(--muted)] hover:text-[var(--hw-accent)] hover:border-[var(--hw-accent)] transition-colors disabled:opacity-40">
               {uploading
-                ? <span className="w-4 h-4 border-2 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" />
+                ? <span className="w-4 h-4 border-2 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
                 : <IconPhoto size={17} />}
             </button>
             <textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKey}
               placeholder={'ตอบกลับ... (Enter ส่ง)'}
               rows={1}
-              className="flex-1 resize-none px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)] max-h-28 overflow-y-auto"
+              className="flex-1 resize-none px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-accent)] max-h-28 overflow-y-auto"
             />
             <button onClick={sendMessage} disabled={!input.trim() || sending}
               className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-40 hover:opacity-80 transition-opacity"
-              style={{ background: 'var(--hw-green)' }}>
+              style={{ background: 'var(--hw-accent)' }}>
               <IconSend size={16} className="text-white" />
             </button>
           </div>
@@ -527,13 +527,12 @@ export default function AdminChatPage() {
       <div className={`flex flex-col border-r border-[var(--border)] bg-[var(--card-bg)] flex-shrink-0 w-full md:w-64 ${activeId ? 'hidden md:flex' : 'flex'}`}>
         <div className="px-4 py-3 border-b border-[var(--border)]">
           <div className="flex items-center gap-2">
-            <IconMessageCircle2 size={18} className="text-[var(--hw-green-dk)]" />
+            <IconMessageCircle2 size={18} className="text-[var(--hw-accent)]" />
             <h1 className="text-base font-bold">{'กล่องข้อความ'}</h1>
             <span className="ml-auto text-xs bg-[var(--hw-primary)] text-[var(--hw-on-primary)] px-2 py-0.5 rounded-full">{convs.length}</span>
             <button onClick={() => { setShowNew(true); setPatSearch(''); setPatResults([]) }}
               title="เริ่มแชทใหม่"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--hw-on-primary)] flex-shrink-0 hover:opacity-80 transition-opacity"
-              style={{ background: 'var(--hw-primary)' }}>
+              className="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--hw-primary)] text-[var(--hw-on-primary)] flex-shrink-0 hover:opacity-80 transition-opacity">
               <IconPlus size={15} />
             </button>
           </div>
@@ -557,7 +556,7 @@ export default function AdminChatPage() {
                     value={patSearch}
                     onChange={e => searchPatients(e.target.value)}
                     placeholder="ค้นหาชื่อ หรือเบอร์โทร..."
-                    className="w-full pl-8 pr-3 py-2 text-sm rounded-xl border border-[var(--border)] bg-[var(--background)] focus:outline-none focus:border-[var(--hw-green)]"
+                    className="w-full pl-8 pr-3 py-2 text-sm rounded-xl border border-[var(--border)] bg-[var(--background)] focus:outline-none focus:border-[var(--hw-accent)]"
                   />
                 </div>
                 <div className="mt-2 space-y-0.5 max-h-56 overflow-y-auto">
@@ -567,7 +566,7 @@ export default function AdminChatPage() {
                   )}
                   {patResults.map(p => (
                     <button key={p.id} onClick={() => startChat(p.id)}
-                      className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[var(--hw-mint-bg)] transition-colors">
+                      className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[var(--hw-accent-bg)] transition-colors">
                       <div className="text-sm font-medium">{`${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() || 'ไม่ระบุชื่อ'}</div>
                       {p.phone && <div className="text-xs text-[var(--muted)]">{p.phone}</div>}
                     </button>
@@ -584,7 +583,7 @@ export default function AdminChatPage() {
           )}
           {convs.map(c => (
             <button key={c.id} onClick={() => setActiveId(c.id)}
-              className={`w-full text-left px-4 py-3.5 border-b border-[var(--border)] hover:bg-[var(--hw-green-dk)]/10 transition-colors ${activeId === c.id ? 'bg-[var(--hw-green-dk)]/10' : ''}`}>
+              className={`w-full text-left px-4 py-3.5 border-b border-[var(--border)] hover:bg-[var(--hw-accent)]/10 transition-colors ${activeId === c.id ? 'bg-[var(--hw-accent)]/10' : ''}`}>
               <div className="flex items-center gap-2 mb-0.5">
                 <IconUser size={13} className="text-[var(--muted)] flex-shrink-0" />
                 <span className={`text-sm truncate flex-1 ${c.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{patientName(c)}</span>

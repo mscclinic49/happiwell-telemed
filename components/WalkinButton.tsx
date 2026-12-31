@@ -42,8 +42,7 @@ export function WalkinButton({ compact = false, patientId, onSuccess }: Props) {
         disabled={loading}
         className={`flex items-center justify-center gap-2 w-full font-semibold rounded-full transition-all disabled:opacity-50 ${
           compact ? 'py-2.5 text-sm' : 'py-3 text-base'
-        } text-white`}
-        style={{ background: 'linear-gradient(135deg, var(--hw-green) 0%, var(--hw-teal) 100%)' }}
+        } bg-[var(--hw-primary)] text-[var(--hw-on-primary)]`}
       >
         {loading
           ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
