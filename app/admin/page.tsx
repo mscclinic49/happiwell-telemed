@@ -6,7 +6,7 @@ import { createBrowserClient } from '@supabase/ssr'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth-context'
 import {
-  IconCalendarClock, IconClock, IconUsers, IconBook2,
+  IconCalendarClock, IconClock, IconUsers,
   IconCheck, IconChevronRight,
 } from '@tabler/icons-react'
 
@@ -25,7 +25,6 @@ type Stats = {
   todayCount: number
   pendingAppt: number
   totalPatients: number
-  pendingHealth: number
   todayAppts: TodayAppt[]
 }
 
@@ -54,23 +53,17 @@ export default function AdminDashboard() {
         .gte('scheduled_at', todayStart.toISOString()).lte('scheduled_at', todayEnd.toISOString()),
       sb.from('hw_appointments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('hw_users').select('id', { count: 'exact', head: true }).eq('role', 'patient'),
-      // pending health items
-      sb.from('hw_medications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      sb.from('hw_vaccines').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      sb.from('hw_lab_results').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
-      sb.from('hw_medical_history').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       // today appointments detail
       sb.from('hw_appointments')
         .select('id, scheduled_at, status, hw_users(full_name, first_name), hw_doctors(full_name)')
         .gte('scheduled_at', todayStart.toISOString())
         .lte('scheduled_at', todayEnd.toISOString())
         .order('scheduled_at'),
-    ]).then(([tc, pa, tp, pm, pv, pl, ph, ta]) => {
+    ]).then(([tc, pa, tp, ta]) => {
       setStats({
         todayCount:    tc.count ?? 0,
         pendingAppt:   pa.count ?? 0,
         totalPatients: tp.count ?? 0,
-        pendingHealth: (pm.count ?? 0) + (pv.count ?? 0) + (pl.count ?? 0) + (ph.count ?? 0),
         todayAppts:    (ta.data as unknown as TodayAppt[]) ?? [],
       })
       setLoading(false)
@@ -94,7 +87,7 @@ export default function AdminDashboard() {
       </section>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
         <StatCard
           icon={<IconCalendarClock size={20} className="text-[var(--hw-accent)]" />}
           iconBg="bg-[var(--hw-accent)]/15"
@@ -110,11 +103,6 @@ export default function AdminDashboard() {
           iconBg="bg-[var(--hw-accent-bg)]"
           label={'คนไข้ทั้งหมด'} value={s.totalPatients}
           href="/admin/patients" />
-        <StatCard
-          icon={<IconBook2 size={20} className="text-[var(--hw-brand-red)]" />}
-          iconBg="bg-[var(--hw-red-bg)]"
-          label={'รออนุมัติสุขภาพ'} value={s.pendingHealth}
-          href="/admin/health-book" urgent={s.pendingHealth > 0} />
       </div>
 
       {/* Today's appointments */}

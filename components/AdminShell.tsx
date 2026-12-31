@@ -11,7 +11,7 @@ import {
   IconMessageCircle2, IconCalendarClock, IconStethoscope,
   IconPill, IconLogout, IconMenu2, IconX, IconLayoutDashboard,
   IconUsers, IconBell, IconShieldOff,
-  IconVaccine, IconTestPipe, IconNotes, IconChevronRight, IconMedicineSyrup,
+  IconChevronRight, IconMedicineSyrup,
 } from '@tabler/icons-react'
 
 const NAV = [
@@ -35,17 +35,17 @@ type Notif = {
   key: string        // unique: `${type}-${id}`
   patientId: string
   patientName: string
-  type: 'kyc' | 'med' | 'vaccine' | 'lab' | 'history'
+  type: 'kyc'
   detail: string
   createdAt: string
   href: string
 }
 
 const NOTIF_ICON: Record<Notif['type'], React.ElementType> = {
-  kyc: IconShieldOff, med: IconPill, vaccine: IconVaccine, lab: IconTestPipe, history: IconNotes,
+  kyc: IconShieldOff,
 }
 const NOTIF_LABEL: Record<Notif['type'], string> = {
-  kyc: 'ยืนยันตัวตน', med: 'ยา', vaccine: 'วัคซีน', lab: 'ผลตรวจ', history: 'ประวัติ',
+  kyc: 'ยืนยันตัวตน',
 }
 
 function getDismissed(): Set<string> {
@@ -81,20 +81,10 @@ function usePending() {
   useEffect(() => { setDismissed(getDismissed()) }, [])
 
   const refresh = useCallback(async () => {
-    const [kyc, med, vac, lab, hist] = await Promise.all([
-      sb.from('hw_identity_verifications').select('id, submitted_at, user_id').eq('status', 'pending').order('submitted_at', { ascending: false }).limit(20),
-      sb.from('hw_medications').select('id, name, created_at, user_id').eq('status', 'pending').order('created_at', { ascending: false }).limit(20),
-      sb.from('hw_vaccines').select('id, vaccine_name, created_at, user_id').eq('status', 'pending').order('created_at', { ascending: false }).limit(20),
-      sb.from('hw_lab_results').select('id, test_name, created_at, user_id').eq('approval_status', 'pending').order('created_at', { ascending: false }).limit(20),
-      sb.from('hw_medical_history').select('id, chief_complaint, created_at, user_id').eq('status', 'pending').order('created_at', { ascending: false }).limit(20),
-    ])
+    const kyc = await sb.from('hw_identity_verifications').select('id, submitted_at, user_id').eq('status', 'pending').order('submitted_at', { ascending: false }).limit(20)
 
     const raw = [
       ...(kyc.data ?? []).map(r => ({ id: r.id, type: 'kyc' as const, detail: 'ยืนยันบัตรประชาชน', createdAt: r.submitted_at, user_id: r.user_id })),
-      ...(med.data ?? []).map(r => ({ id: r.id, type: 'med' as const, detail: (r as { name: string }).name, createdAt: r.created_at, user_id: r.user_id })),
-      ...(vac.data ?? []).map(r => ({ id: r.id, type: 'vaccine' as const, detail: (r as { vaccine_name: string }).vaccine_name, createdAt: r.created_at, user_id: r.user_id })),
-      ...(lab.data ?? []).map(r => ({ id: r.id, type: 'lab' as const, detail: (r as { test_name: string }).test_name, createdAt: r.created_at, user_id: r.user_id })),
-      ...(hist.data ?? []).map(r => ({ id: r.id, type: 'history' as const, detail: (r as { chief_complaint: string | null }).chief_complaint ?? 'ประวัติ', createdAt: r.created_at, user_id: r.user_id })),
     ]
 
     if (raw.length === 0) { setAllNotifs([]); return }

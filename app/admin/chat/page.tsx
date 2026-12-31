@@ -197,22 +197,21 @@ export default function AdminChatPage() {
 
     async function load() {
       const pid = active!.patient_id
-      const [uRes, bpRes, vRes] = await Promise.all([
+      const [uRes, vRes] = await Promise.all([
         sb.from('hw_users').select('first_name,last_name,title,date_of_birth,blood_type,gender,weight,height,allergies').eq('id', pid).single(),
-        sb.from('hw_bp_records').select('systolic,diastolic,pulse').eq('user_id', pid).order('measured_at', { ascending: false }).limit(1).maybeSingle(),
         sb.from('hw_vitals').select('*').eq('conversation_id', activeId).order('recorded_at', { ascending: false }).limit(1).maybeSingle(),
       ])
 
       if (uRes.data) setPatInfo(uRes.data as PatientInfo)
 
-      // Priority: latest vitals record > hw_users/hw_bp_records
+      // Priority: latest vitals record > hw_users
       const v = vRes.data
       setVitals({
         weight_kg:    v ? String(v.weight_kg ?? '')    : String(uRes.data?.weight ?? ''),
         height_cm:    v ? String(v.height_cm ?? '')    : String(uRes.data?.height ?? ''),
-        bp_systolic:  v ? String(v.bp_systolic ?? '')  : String(bpRes.data?.systolic ?? ''),
-        bp_diastolic: v ? String(v.bp_diastolic ?? '') : String(bpRes.data?.diastolic ?? ''),
-        pulse:        v ? String(v.pulse ?? '')        : String(bpRes.data?.pulse ?? ''),
+        bp_systolic:  v ? String(v.bp_systolic ?? '')  : '',
+        bp_diastolic: v ? String(v.bp_diastolic ?? '') : '',
+        pulse:        v ? String(v.pulse ?? '')        : '',
         rr:           v ? String(v.rr ?? '')           : '',
         spo2:         v ? String(v.spo2 ?? '')         : '',
         temperature:  v ? String(v.temperature ?? '')   : '',
@@ -285,20 +284,7 @@ export default function AdminChatPage() {
       drug_allergy: vitals.drug_allergy || null,
       cc:           vitals.cc           || null,
     }
-    const now = new Date().toISOString()
     await sb.from('hw_vitals').insert(row)
-    if (row.bp_systolic && row.bp_diastolic) {
-      await sb.from('hw_bp_records').insert({
-        user_id: row.patient_id, systolic: row.bp_systolic,
-        diastolic: row.bp_diastolic, pulse: row.pulse ?? null, measured_at: now,
-      })
-    }
-    if (row.dtx) {
-      await sb.from('hw_dtx_records').insert({
-        user_id: row.patient_id, value: row.dtx,
-        meal_status: 'fasting', measured_at: now,
-      })
-    }
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
