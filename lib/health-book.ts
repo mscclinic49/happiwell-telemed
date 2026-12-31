@@ -12,6 +12,7 @@ export type HealthBook = {
     id: string; date: string | null; status: 'done' | 'wait'; told: boolean; hold: boolean
     values: { name: string; text: string; unit: string; ref: string; level: Level; prev: { date: string; text: string }[] }[]
   }[]
+  visits: { total: number; list: { date: string; time: string | null; doctor: string | null; diagnosis: string | null; drugs: { name: string; qty: number | null; unit: string | null; usage: string | null }[] }[] }
   vaccines: { name: string; doseNo: number; doseTotal: number | null; givenOn: string; nextDue: string | null; self: boolean }[]
 }
 

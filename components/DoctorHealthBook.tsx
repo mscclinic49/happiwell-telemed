@@ -78,6 +78,33 @@ function LabCard({ lab, open: startOpen }: { lab: HealthBook['labs'][number]; op
   )
 }
 
+/** ตรวจ 1 ครั้งที่คลินิก กดดูยาที่ได้ */
+function VisitCard({ visit: v, open: startOpen }: { visit: HealthBook['visits']['list'][number]; open: boolean }) {
+  const [open, setOpen] = useState(startOpen)
+  return (
+    <div className="rounded-[14px] border border-[var(--border)]">
+      <button onClick={() => setOpen(x => !x)} aria-expanded={open} className="w-full px-3.5 py-3 text-left">
+        <span className="flex justify-between gap-2 text-sm">
+          <span className="font-semibold tabular-nums">{[thDate(v.date), v.time?.slice(0, 5)].filter(Boolean).join(' ')}</span>
+          <span className="text-xs text-[var(--muted)]">{v.drugs.length ? `ยา ${v.drugs.length} รายการ` : 'ไม่มียา'}</span>
+        </span>
+        <span className="block text-sm mt-0.5">{v.diagnosis || 'ไม่ระบุวินิจฉัย'}</span>
+        {v.doctor && <span className="block text-xs text-[var(--muted)]">{v.doctor}</span>}
+      </button>
+      {open && v.drugs.length > 0 && (
+        <ul className="border-t border-[var(--border)] px-3.5 py-2">
+          {v.drugs.map((d, i) => (
+            <li key={i} className="flex justify-between gap-3 py-1.5 text-sm">
+              <span className="min-w-0"><span className="block font-semibold">{d.name}</span>{d.usage && <span className="block text-xs text-[var(--muted)]">{d.usage}</span>}</span>
+              {d.qty != null && <span className="tabular-nums flex-shrink-0">{`${d.qty} ${d.unit ?? ''}`}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 /** สมุดสุขภาพของคนไข้จาก DocDesk (อ่านอย่างเดียว) */
 export function DoctorHealthBook({ appointmentId }: { appointmentId: string }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -117,6 +144,9 @@ export function DoctorHealthBook({ appointmentId }: { appointmentId: string }) {
             <div className="text-sm font-semibold">{m.name.toUpperCase()}</div>
             <div className="text-xs text-[var(--muted)]">{[m.usage, m.end && `ถึง ${thDate(m.end)}`, m.self && 'คนไข้บันทึกเอง'].filter(Boolean).join(' · ')}</div>
           </li>))}</List> : <Empty>{'ไม่มียาในสมุด'}</Empty>}
+      </Section>
+      <Section title={book.visits.total > book.visits.list.length ? `ประวัติการตรวจ ${book.visits.list.length} ครั้งล่าสุด จาก ${book.visits.total}` : 'ประวัติการตรวจ'}>
+        {book.visits.list.length ? <div className="space-y-2">{book.visits.list.map((v, i) => <VisitCard key={i} visit={v} open={i === 0} />)}</div> : <Empty>{'ไม่มีประวัติตรวจที่คลินิก'}</Empty>}
       </Section>
       <Section title="ผลแล็บ">
         {book.labs.length ? <div className="space-y-2">{book.labs.map((l, i) => <LabCard key={l.id} lab={l} open={i === 0} />)}</div> : <Empty>{'ไม่มีผลแล็บ'}</Empty>}
