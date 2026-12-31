@@ -60,7 +60,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
           <Image src="/logo-hc.png" alt="HappiWell Clinic" width={200} height={70} className="object-contain mb-2" priority />
-          <h1 className="font-display text-xl font-bold mt-4">{'เข้าสู่ระบบ'}</h1>
+          <h1 className="hw-title mt-4">{'เข้าสู่ระบบ'}</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -110,7 +110,7 @@ export default function LoginPage() {
             type="submit"
             disabled={loading}
             className="w-full py-3 rounded-full font-semibold text-white text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-            style={{ background: 'linear-gradient(120deg, var(--hw-brand-blue), var(--hw-brand-blue-dk))' }}>
+            style={{ background: 'var(--hw-grad)', borderRadius: 14, fontFamily: 'var(--font-kanit)' }}>
             {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
           </button>
         </form>

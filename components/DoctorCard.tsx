@@ -3,28 +3,11 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { IconStethoscope, IconChevronRight, IconClock } from '@tabler/icons-react'
+import { doctorInitials } from '@/lib/initials'
 import type { Doctor, DoctorSchedule } from '@/lib/supabase'
-
-const SPECIALTY_COLORS: Record<string, { bg: string; text: string }> = {
-  'อายุรกรรม':           { bg: 'var(--hw-mint-bg)',  text: 'var(--hw-green)' },
-  'กุมารเวชกรรม':        { bg: 'var(--hw-peach-bg)', text: 'var(--hw-orange)' },
-  'ผิวหนัง':             { bg: 'var(--hw-blue-bg)',  text: 'var(--hw-blue)' },
-  'จิตเวช':              { bg: 'var(--hw-blue-bg)',  text: 'var(--hw-blue)' },
-  'ออร์โธปีดิกส์':       { bg: 'var(--hw-red-bg)',   text: '#F87171' },
-  'สูตินรีเวช':          { bg: 'var(--hw-red-bg)',   text: '#F87171' },
-  'ตา':                  { bg: 'var(--hw-peach-bg)', text: 'var(--hw-orange)' },
-  'หู คอ จมูก':          { bg: 'var(--hw-mint-bg)',  text: 'var(--hw-green)' },
-  'เวชกรรม':             { bg: 'var(--hw-mint-bg)',  text: 'var(--hw-green)' },
-  'เวชปฏิบัติทั่วไป':    { bg: 'var(--hw-blue-bg)',  text: 'var(--hw-blue)' },
-}
 
 const DAY_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
-
-function getSpecialtyColor(s: string | null) {
-  if (!s) return { bg: 'var(--hw-mint-bg)', text: 'var(--hw-green)' }
-  return SPECIALTY_COLORS[s] ?? { bg: 'var(--hw-mint-bg)', text: 'var(--hw-green)' }
-}
 
 function ScheduleBadges({ schedules }: { schedules: DoctorSchedule[] }) {
   if (!schedules || schedules.length === 0) return null
@@ -45,7 +28,7 @@ function ScheduleBadges({ schedules }: { schedules: DoctorSchedule[] }) {
           <IconClock size={12} className="text-[var(--muted)] flex-shrink-0" />
           <div className="flex gap-1">
             {DAY_ORDER.filter(d => g.days.includes(d)).map(d => (
-              <span key={d} className="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]">
+              <span key={d} className="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]">
                 {DAY_SHORT[d]}
               </span>
             ))}
@@ -58,15 +41,13 @@ function ScheduleBadges({ schedules }: { schedules: DoctorSchedule[] }) {
 }
 
 export function DoctorCard({ doctor }: { doctor: Doctor }) {
-  const { bg, text } = getSpecialtyColor(doctor.specialty)
-  const initials = doctor.full_name.replace(/^(นพ\.|พญ\.|ทพ\.|ทพญ\.)\s*/, '').slice(0, 2)
 
   return (
     <Link href={`/doctors/${doctor.id}`}
-      className="flex gap-0 rounded-[16px] bg-[var(--card-bg)] border border-[var(--border)] overflow-hidden hover:shadow-md hover:border-[var(--hw-green-dk)]/40 transition-all">
+      className="flex gap-0 rounded-[16px] bg-[var(--card-bg)] border border-[var(--border)] overflow-hidden hover:shadow-md hover:border-[var(--hw-accent)]/40 transition-all">
 
       {/* Photo */}
-      <div className="w-[110px] flex-shrink-0 relative bg-[var(--hw-mint-bg)]">
+      <div className="w-[110px] flex-shrink-0 relative hw-photo">
         {doctor.avatar_url ? (
           <Image
             src={doctor.avatar_url}
@@ -76,12 +57,12 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
             sizes="110px"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-[var(--hw-green-dk)] font-bold text-2xl">
-            {initials}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="hw-avatar-grad w-16 h-16 rounded-full flex items-center justify-center text-lg">{doctorInitials(doctor.full_name)}</span>
           </div>
         )}
         {doctor.is_online && (
-          <span className="absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-[var(--hw-green-dk)] border-2 border-white animate-pulse" />
+          <span className="absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-[var(--hw-ok)] border-2 border-white animate-pulse" />
         )}
       </div>
 
@@ -90,7 +71,7 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
         <div>
           <div className="flex items-start justify-between gap-1">
             <div>
-              <h3 className="font-bold text-[15px] leading-snug">{doctor.full_name}</h3>
+              <h3 className="font-semibold text-base leading-snug">{doctor.full_name}</h3>
               {doctor.license_no && (
                 <p className="text-xs text-[var(--muted)] mt-0.5">{doctor.license_no}</p>
               )}
@@ -98,7 +79,7 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
             <IconChevronRight size={16} className="text-[var(--muted)] flex-shrink-0 mt-0.5" />
           </div>
           {doctor.specialty && (
-            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-semibold mt-1.5" style={{ background: bg, color: text }}>
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-semibold mt-1.5 bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]">
               <IconStethoscope size={10} />{doctor.specialty}
             </span>
           )}

@@ -40,7 +40,7 @@ export function HnLink({ userId, hn, patientName, onSaved }: { userId: string; h
       <div className="flex items-center gap-3 min-h-9">
         <div className="flex-1 min-w-0">
           <div className="text-sm font-semibold">{hn ? `HN ${hn.replace(/^0+/, '')}` : 'ยังไม่ได้ผูก HN'}</div>
-          <div className="text-xs text-[var(--muted)]">{hn ? 'แพทย์เห็นยาเดิมที่คลินิกตอนสั่งยา' : 'ผูกแล้วแพทย์จะเห็นยาเดิมที่คลินิกตอนสั่งยา'}</div>
+          <div className="text-xs text-[var(--muted)]">{hn ? 'แพทย์เห็นยาเดิมและสมุดสุขภาพของคนไข้' : 'ผูกแล้วแพทย์จะเห็นยาเดิมที่คลินิกตอนสั่งยา'}</div>
         </div>
         {hn && !edit && <button onClick={() => save(null)} disabled={busy} className="h-9 px-3 rounded-full text-sm text-[var(--muted)] hover:text-red-600">{'ยกเลิกการผูก'}</button>}
         <button onClick={() => { setEdit(v => !v); setFound(null); setMsg(null) }} className="h-9 px-4 rounded-full text-sm font-semibold border border-[var(--hw-field)]">{edit ? 'ปิด' : hn ? 'เปลี่ยน' : 'ผูก HN'}</button>
@@ -48,7 +48,7 @@ export function HnLink({ userId, hn, patientName, onSaved }: { userId: string; h
       {edit && (
         <form onSubmit={lookup} className="flex gap-2 mt-3">
           <input value={q} onChange={e => { setQ(e.target.value.replace(/\D/g, '').slice(0, 9)); setFound(null) }} inputMode="numeric" autoFocus aria-label="เลข HN" placeholder="เลข HN"
-            className="flex-1 min-w-0 h-10 px-3 text-sm rounded-[10px] border border-[var(--hw-field)] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]" />
+            className="flex-1 min-w-0 h-10 px-3 text-sm rounded-[10px] border border-[var(--hw-field)] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]" />
           <button disabled={!q || busy} className="h-10 px-4 rounded-full text-sm font-semibold border border-[var(--hw-field)] disabled:opacity-45">{'ค้นหา'}</button>
         </form>
       )}

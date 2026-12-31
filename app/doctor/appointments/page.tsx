@@ -13,10 +13,10 @@ const sb = createBrowserClient(
 )
 
 const STATUS_COLOR: Record<string, string> = {
-  pending:   'bg-yellow-500/15 text-yellow-500',
-  confirmed: 'bg-blue-400/15 text-blue-400',
-  completed: 'bg-emerald-500/15 text-emerald-500',
-  cancelled: 'bg-red-500/15 text-red-400',
+  pending:   'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]',
+  confirmed: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]',
+  completed: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]',
+  cancelled: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]',
 }
 const STATUS_LABEL: Record<string, string> = {
   pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'เสร็จสิ้น', cancelled: 'ยกเลิก',
@@ -74,8 +74,8 @@ export default function DoctorAppointmentsPage() {
   return (
     <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center gap-2 mb-5">
-        <IconCalendarClock size={20} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-lg font-bold">{'นัดหมาย'}</h1>
+        <IconCalendarClock size={20} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'นัดหมาย'}</h1>
       </div>
 
       {/* Filter tabs */}
@@ -108,10 +108,10 @@ export default function DoctorAppointmentsPage() {
             const name = a.hw_users?.full_name || a.hw_users?.first_name || '—'
             return (
               <Link key={a.id} href={`/doctor/appointments/${a.id}`}
-                className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 flex items-center gap-4 hover:border-[var(--hw-green-dk)]/40 transition-colors">
+                className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-4 flex items-center gap-4 hover:border-[var(--hw-accent)]/40 transition-colors">
                 {/* Date block */}
                 <div className="text-center flex-shrink-0 w-16">
-                  <div className="font-display text-lg font-semibold tabular-nums leading-tight text-[var(--hw-green-dk)]">{thTime(dt)}</div>
+                  <div className="font-display text-lg font-semibold tabular-nums leading-tight text-[var(--hw-accent)]">{thTime(dt)}</div>
                   <div className="text-xs tabular-nums text-[var(--muted)]">{thDate(dt)}</div>
                 </div>
                 <div className="flex-1 min-w-0">

@@ -106,8 +106,8 @@ export default function SignaturePage() {
   return (
     <div className="max-w-lg mx-auto px-5 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <IconSignature size={22} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-xl font-bold">{'ลายเซ็นดิจิทัล'}</h1>
+        <IconSignature size={22} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'ลายเซ็นดิจิทัล'}</h1>
       </div>
 
       {existingUrl && (
@@ -116,7 +116,7 @@ export default function SignaturePage() {
           <div className="bg-white rounded-[10px] border border-[var(--border)] p-4 flex items-center justify-center min-h-[80px]">
             <img src={existingUrl} alt="ลายเซ็น" className="max-h-20 object-contain" />
           </div>
-          <a href={existingUrl} download="signature.png" className="mt-3 flex items-center gap-1.5 text-xs text-[var(--hw-green-dk)] hover:underline">
+          <a href={existingUrl} download="signature.png" className="mt-3 flex items-center gap-1.5 text-xs text-[var(--hw-accent)] hover:underline">
             <IconDownload size={13} />{'ดาวน์โหลดลายเซ็น'}
           </a>
         </div>
@@ -159,7 +159,7 @@ export default function SignaturePage() {
             </div>
           )}
           {success && (
-            <div className="flex items-center gap-2 mt-3 p-3 bg-[var(--hw-mint-bg)] border border-[var(--hw-green-dk)] rounded-[10px] text-[var(--hw-green-dk)] text-sm">
+            <div className="flex items-center gap-2 mt-3 p-3 bg-[var(--hw-accent-bg)] border border-[var(--hw-accent)] rounded-[10px] text-[var(--hw-accent)] text-sm">
               <IconCheck size={15} />{'บันทึกลายเซ็นสำเร็จ'}
             </div>
           )}
@@ -167,8 +167,7 @@ export default function SignaturePage() {
           <button
             onClick={saveSignature}
             disabled={saving || isEmpty}
-            className="mt-4 w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity"
-            style={{ background: 'var(--hw-primary)' }}
+            className="mt-4 w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity"
           >
             {saving ? 'กำลังบันทึก...' : 'บันทึกลายเซ็น'}
           </button>

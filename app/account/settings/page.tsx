@@ -132,7 +132,7 @@ export default function AccountSettingsPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-6 pb-8">
-      <h1 className="text-xl font-bold mb-6">{'การตั้งค่าบัญชี'}</h1>
+      <h1 className="hw-title mb-6">{'การตั้งค่าบัญชี'}</h1>
 
       <div className="md:grid md:grid-cols-[200px_1fr] md:gap-6">
 
@@ -150,10 +150,10 @@ export default function AccountSettingsPage() {
                   onClick={() => setActiveSection(id)}
                   className={`flex items-center gap-2.5 w-full px-3 py-2.5 rounded-[10px] text-sm font-medium transition-colors text-left ${
                     activeSection === id
-                      ? 'text-[var(--hw-green-dk)] font-semibold'
-                      : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--hw-mint-bg)]'
+                      ? 'text-[var(--hw-accent)] font-semibold'
+                      : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--hw-accent-bg)]'
                   }`}
-                  style={activeSection === id ? { background: 'var(--hw-mint-bg)' } : {}}
+                  style={activeSection === id ? { background: 'var(--hw-accent-bg)' } : {}}
                 >
                   <Icon size={16} strokeWidth={activeSection === id ? 2.2 : 1.8} />
                   <span className="flex-1">{label}</span>
@@ -182,12 +182,12 @@ export default function AccountSettingsPage() {
                       type="text" value={username} onChange={e => handleUsernameChange(e.target.value)}
                       placeholder={'เช่น somchai_99'}
                       maxLength={30} autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                      className="w-full pl-10 pr-10 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)] transition-colors"
+                      className="w-full pl-10 pr-10 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--hw-accent)] transition-colors"
                     />
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] text-sm font-semibold select-none">{'@'}</span>
                     <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                      {checking && <span className="w-4 h-4 border-2 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin block" />}
-                      {!checking && username && username !== currentUsername && !taken && username.length >= 3 && <IconCircleCheck size={17} className="text-[var(--hw-green-dk)]" />}
+                      {checking && <span className="w-4 h-4 border-2 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin block" />}
+                      {!checking && username && username !== currentUsername && !taken && username.length >= 3 && <IconCircleCheck size={17} className="text-[var(--hw-ok)]" />}
                       {!checking && taken && <IconAlertCircle size={17} className="text-red-500" />}
                     </span>
                   </div>
@@ -198,7 +198,7 @@ export default function AccountSettingsPage() {
                   )}
                   {taken && <p className="text-xs text-red-500 mt-1">{'Username นี้ถูกใช้แล้ว กรุณาเลือกใหม่'}</p>}
                   {!checking && !taken && username && username !== currentUsername && username.length >= 3 && (
-                    <p className="text-xs text-[var(--hw-green-dk)] mt-1">{'Username นี้ใช้ได้'}</p>
+                    <p className="text-xs text-[var(--hw-ok)] mt-1">{'Username นี้ใช้ได้'}</p>
                   )}
                   {username === currentUsername && username && (
                     <p className="text-xs text-[var(--muted)] mt-1">{'Username ปัจจุบันของคุณ'}</p>
@@ -209,7 +209,7 @@ export default function AccountSettingsPage() {
                   <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-[10px] px-4 py-3">{unError}</div>
                 )}
                 {savedUn && (
-                  <div className="text-sm text-[var(--hw-green-dk)] bg-[var(--hw-mint-bg)] border border-[#b2dfd3] rounded-[10px] px-4 py-3 flex items-center gap-2">
+                  <div className="text-sm text-[var(--hw-accent)] bg-[var(--hw-accent-bg)] border border-[#b2dfd3] rounded-[10px] px-4 py-3 flex items-center gap-2">
                     <IconCircleCheck size={16} />{'บันทึก Username เรียบร้อยแล้ว'}
                   </div>
                 )}
@@ -217,8 +217,7 @@ export default function AccountSettingsPage() {
                 <button
                   onClick={saveUsername}
                   disabled={savingUn || !username || taken || checking || username.length < 3 || username === currentUsername}
-                  className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-40 transition-opacity"
-                  style={{ background: 'var(--hw-primary)' }}>
+                  className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-40 transition-opacity">
                   {savingUn ? 'กำลังบันทึก...' : 'บันทึก Username'}
                 </button>
 
@@ -261,7 +260,7 @@ export default function AccountSettingsPage() {
                         title={active ? 'ถอนความยินยอม' : 'ยังไม่ได้ให้ความยินยอม'}
                       >
                         {active
-                          ? <IconToggleRight size={32} className="text-[var(--hw-green-dk)]" />
+                          ? <IconToggleRight size={32} className="text-[var(--hw-accent)]" />
                           : <IconToggleLeft size={32} className="text-[var(--muted)]" />
                         }
                       </button>
@@ -282,8 +281,7 @@ export default function AccountSettingsPage() {
               <div className="px-5 py-6">
                 <a
                   href="/complaint"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
-                  style={{ background: 'var(--hw-primary)' }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
                 >
                   <IconMessageCircle2 size={16} />
                   {'ส่งเรื่องร้องเรียน'}

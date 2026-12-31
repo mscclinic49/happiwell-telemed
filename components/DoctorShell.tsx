@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
 import {
@@ -65,7 +66,7 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
 
   if (loading || checking) return (
     <div className="h-screen flex items-center justify-center bg-[var(--background)]">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
     </div>
   )
 
@@ -76,7 +77,7 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
         return (
           <Link key={href} href={href} onClick={onClick}
             className={`font-display flex items-center gap-3 px-4 py-3 rounded-[10px] text-sm font-medium transition-colors
-              ${active ? 'bg-[var(--hw-green-dk)]/15 text-[var(--hw-green-dk)]' : 'text-[var(--muted)] hover:bg-[var(--hw-green-dk)]/10 hover:text-[var(--foreground)]'}`}>
+              ${active ? 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)] font-semibold' : 'text-[var(--muted)] hover:bg-[var(--hw-accent)]/10 hover:text-[var(--foreground)]'}`}>
             <Icon size={19} />
             {label}
           </Link>
@@ -88,10 +89,10 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
   return (
     <div className="flex h-screen overflow-hidden bg-[var(--background)]">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex flex-col w-56 flex-shrink-0 bg-[var(--card-bg)] border-r border-[var(--border)]">
-        <div className="px-5 py-5 border-b border-[var(--border)]">
-          <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)] mb-0.5">{'HappiWell'}</div>
-          <div className="text-xs text-[var(--muted)]">{'พอร์ทัลแพทย์'}</div>
+      <aside className="hidden md:flex flex-col w-60 flex-shrink-0 bg-[var(--card-bg)] border-r border-[var(--border)]">
+        <div className="px-5 pt-4 pb-3 border-b border-[var(--border)]">
+          <Image src="/logo-hc.png" alt="HappiWell Clinic" width={148} height={58} className="object-contain" priority />
+          <div className="text-xs text-[var(--muted)] mt-1">{'พอร์ทัลแพทย์'}</div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navLinks()}
@@ -99,7 +100,7 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
         <div className="px-4 py-4 border-t border-[var(--border)]">
           <div className="text-xs font-semibold text-[var(--foreground)] mb-2 truncate">{doctorName}</div>
           <Link href="/doctor/appointments"
-            className="flex items-center gap-2 text-xs text-[var(--muted)] hover:text-[var(--hw-green-dk)] transition-colors mb-2">
+            className="flex items-center gap-2 text-xs text-[var(--muted)] hover:text-[var(--hw-accent)] transition-colors mb-2">
             <IconBell size={15} />
             {'คิวนัดหมาย'}{queueCount > 0 && <span className="ml-auto text-xs bg-red-500 text-white px-1.5 py-0.5 rounded-full">{queueCount}</span>}
           </Link>
@@ -114,11 +115,12 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
         <button onClick={() => setSidebarOpen(true)} className="p-1.5 -ml-1.5 mr-3">
           <IconMenu2 size={22} className="text-[var(--muted)]" />
         </button>
-        <span className="font-bold text-sm flex-1">
-          {'HappiWell'}<span className="text-[var(--muted)] font-normal ml-1.5 text-xs">{'แพทย์'}</span>
+        <span className="flex-1 flex items-center gap-2">
+          <Image src="/logo-hc.png" alt="HappiWell Clinic" width={104} height={41} className="object-contain" priority />
+          <span className="text-[var(--muted)] text-xs">{'แพทย์'}</span>
         </span>
         <Link href="/doctor/appointments"
-          className="relative p-2 rounded-[10px] text-[var(--muted)] hover:text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/10 transition-colors mr-1">
+          className="relative p-2 rounded-[10px] text-[var(--muted)] hover:text-[var(--hw-accent)] hover:bg-[var(--hw-accent)]/10 transition-colors mr-1">
           <IconBell size={22} />
           {queueCount > 0 && (
             <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-pulse">
@@ -138,7 +140,7 @@ export default function DoctorShell({ children }: { children: React.ReactNode })
           <aside className="md:hidden fixed left-0 top-0 bottom-0 z-50 w-64 bg-[var(--card-bg)] border-r border-[var(--border)] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
               <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)]">{'HappiWell'}</div>
+                <Image src="/logo-hc.png" alt="HappiWell Clinic" width={128} height={50} className="object-contain" />
                 <div className="text-xs text-[var(--muted)]">{'พอร์ทัลแพทย์'}</div>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-[var(--muted)]">

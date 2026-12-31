@@ -4,13 +4,14 @@ import { thDateTime } from '@/lib/date'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
 import {
   IconMessageCircle2, IconCalendarClock, IconStethoscope,
   IconPill, IconLogout, IconMenu2, IconX, IconLayoutDashboard,
   IconUsers, IconBell, IconShieldOff,
-  IconVaccine, IconTestPipe, IconNotes, IconChevronRight, IconMedicineSyrup,
+  IconChevronRight, IconMedicineSyrup,
 } from '@tabler/icons-react'
 
 const NAV = [
@@ -34,17 +35,17 @@ type Notif = {
   key: string        // unique: `${type}-${id}`
   patientId: string
   patientName: string
-  type: 'kyc' | 'med' | 'vaccine' | 'lab' | 'history'
+  type: 'kyc'
   detail: string
   createdAt: string
   href: string
 }
 
 const NOTIF_ICON: Record<Notif['type'], React.ElementType> = {
-  kyc: IconShieldOff, med: IconPill, vaccine: IconVaccine, lab: IconTestPipe, history: IconNotes,
+  kyc: IconShieldOff,
 }
 const NOTIF_LABEL: Record<Notif['type'], string> = {
-  kyc: 'ยืนยันตัวตน', med: 'ยา', vaccine: 'วัคซีน', lab: 'ผลตรวจ', history: 'ประวัติ',
+  kyc: 'ยืนยันตัวตน',
 }
 
 function getDismissed(): Set<string> {
@@ -80,20 +81,10 @@ function usePending() {
   useEffect(() => { setDismissed(getDismissed()) }, [])
 
   const refresh = useCallback(async () => {
-    const [kyc, med, vac, lab, hist] = await Promise.all([
-      sb.from('hw_identity_verifications').select('id, submitted_at, user_id').eq('status', 'pending').order('submitted_at', { ascending: false }).limit(20),
-      sb.from('hw_medications').select('id, name, created_at, user_id').eq('status', 'pending').order('created_at', { ascending: false }).limit(20),
-      sb.from('hw_vaccines').select('id, vaccine_name, created_at, user_id').eq('status', 'pending').order('created_at', { ascending: false }).limit(20),
-      sb.from('hw_lab_results').select('id, test_name, created_at, user_id').eq('approval_status', 'pending').order('created_at', { ascending: false }).limit(20),
-      sb.from('hw_medical_history').select('id, chief_complaint, created_at, user_id').eq('status', 'pending').order('created_at', { ascending: false }).limit(20),
-    ])
+    const kyc = await sb.from('hw_identity_verifications').select('id, submitted_at, user_id').eq('status', 'pending').order('submitted_at', { ascending: false }).limit(20)
 
     const raw = [
       ...(kyc.data ?? []).map(r => ({ id: r.id, type: 'kyc' as const, detail: 'ยืนยันบัตรประชาชน', createdAt: r.submitted_at, user_id: r.user_id })),
-      ...(med.data ?? []).map(r => ({ id: r.id, type: 'med' as const, detail: (r as { name: string }).name, createdAt: r.created_at, user_id: r.user_id })),
-      ...(vac.data ?? []).map(r => ({ id: r.id, type: 'vaccine' as const, detail: (r as { vaccine_name: string }).vaccine_name, createdAt: r.created_at, user_id: r.user_id })),
-      ...(lab.data ?? []).map(r => ({ id: r.id, type: 'lab' as const, detail: (r as { test_name: string }).test_name, createdAt: r.created_at, user_id: r.user_id })),
-      ...(hist.data ?? []).map(r => ({ id: r.id, type: 'history' as const, detail: (r as { chief_complaint: string | null }).chief_complaint ?? 'ประวัติ', createdAt: r.created_at, user_id: r.user_id })),
     ]
 
     if (raw.length === 0) { setAllNotifs([]); return }
@@ -165,13 +156,13 @@ function BellDropdown({
             <button key={n.key} type="button"
               onClick={() => onNavigate(n.key, n.href)}
               className="w-full flex items-start gap-3 px-4 py-3 hover:bg-[var(--background)] transition-colors border-b border-[var(--border)] last:border-0 text-left">
-              <div className="w-7 h-7 rounded-full bg-orange-500/15 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Icon size={13} className="text-orange-500" />
+              <div className="w-7 h-7 rounded-full bg-[var(--hw-warn-bg)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Icon size={13} className="text-[var(--hw-warn)]" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-semibold truncate text-[var(--foreground)]">{n.patientName}</div>
                 <div className="text-xs text-[var(--muted)] truncate">
-                  <span className="text-orange-500 font-medium">{NOTIF_LABEL[n.type]}</span>{' · '}{n.detail}
+                  <span className="text-[var(--hw-warn)] font-medium">{NOTIF_LABEL[n.type]}</span>{' · '}{n.detail}
                 </div>
                 <div className="text-xs text-[var(--muted)] mt-0.5">
                   {thDateTime(n.createdAt)}
@@ -223,14 +214,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   if (loading || checking) return (
     <div className="h-screen flex items-center justify-center bg-[var(--background)]">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
     </div>
   )
 
   const bellJsx = (
     <div ref={bellRef} className="relative">
       <button onClick={() => setBellOpen(v => !v)}
-        className="relative p-2.5 rounded-[10px] text-[var(--muted)] hover:text-[var(--hw-green)] hover:bg-[var(--hw-mint-bg)] transition-colors flex items-center justify-center">
+        className="relative p-2.5 rounded-[10px] text-[var(--muted)] hover:text-[var(--hw-accent)] hover:bg-[var(--hw-accent-bg)] transition-colors flex items-center justify-center">
         <IconBell size={24} />
         {pendingCount > 0 && (
           <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
@@ -258,7 +249,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         return (
           <Link key={href} href={href} onClick={onClick}
             className={`font-display flex items-center gap-3 px-4 py-3 rounded-[10px] text-sm font-medium transition-colors
-              ${active ? 'bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)]' : 'text-[var(--muted)] hover:bg-[var(--hw-mint-bg)] hover:text-[var(--foreground)]'}`}>
+              ${active ? 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)] font-semibold' : 'text-[var(--muted)] hover:bg-[var(--hw-accent-bg)] hover:text-[var(--foreground)]'}`}>
             <Icon size={19} />
             {label}
             {href === '/admin/patients' && pendingCount > 0 && (
@@ -280,10 +271,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   return (
     <div className="flex h-screen overflow-hidden bg-[var(--background)]">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex flex-col w-56 flex-shrink-0 bg-[var(--card-bg)] border-r border-[var(--border)]">
-        <div className="px-5 py-5 border-b border-[var(--border)]">
-          <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)] mb-0.5">{'HappiWell'}</div>
-          <div className="text-xs text-[var(--muted)]">{'แผงควบคุมแอดมิน'}</div>
+      <aside className="hidden md:flex flex-col w-60 flex-shrink-0 bg-[var(--card-bg)] border-r border-[var(--border)]">
+        <div className="px-5 pt-4 pb-3 border-b border-[var(--border)]">
+          <Image src="/logo-hc.png" alt="HappiWell Clinic" width={148} height={58} className="object-contain" priority />
+          <div className="text-xs text-[var(--muted)] mt-1">{'แผงควบคุมแอดมิน'}</div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navLinks()}
@@ -301,7 +292,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <button onClick={() => setSidebarOpen(true)} className="p-1.5 -ml-1.5 mr-3">
           <IconMenu2 size={22} className="text-[var(--muted)]" />
         </button>
-        <span className="font-bold text-sm flex-1">{'HappiWell'}<span className="text-[var(--muted)] font-normal ml-1.5 text-xs">{'แอดมิน'}</span></span>
+        <span className="flex-1 flex items-center gap-2">
+          <Image src="/logo-hc.png" alt="HappiWell Clinic" width={104} height={41} className="object-contain" priority />
+          <span className="text-[var(--muted)] text-xs">{'แอดมิน'}</span>
+        </span>
         <div className="mr-1">{bellJsx}</div>
         <button onClick={signOut} className="text-[var(--muted)] hover:text-red-500 ml-1">
           <IconLogout size={18} />
@@ -315,7 +309,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <aside className="md:hidden fixed left-0 top-0 bottom-0 z-50 w-64 bg-[var(--card-bg)] border-r border-[var(--border)] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
               <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[var(--hw-green-dk)]">{'HappiWell'}</div>
+                <Image src="/logo-hc.png" alt="HappiWell Clinic" width={128} height={50} className="object-contain" />
                 <div className="text-xs text-[var(--muted)]">{'แผงควบคุมแอดมิน'}</div>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-[var(--muted)]"><IconX size={18} /></button>

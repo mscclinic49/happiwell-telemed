@@ -61,13 +61,13 @@ function DrugForm({
         value={(form[k] as string) ?? ''}
         onChange={e => set(k, e.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]"
+        className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)]"
       />
     </div>
   )
 
   return (
-    <form onSubmit={submit} className="bg-[var(--card-bg)] border border-[var(--hw-green-dk)]/40 rounded-2xl p-4 space-y-3">
+    <form onSubmit={submit} className="bg-[var(--card-bg)] border border-[var(--hw-accent)]/40 rounded-2xl p-4 space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
           <label className="block text-xs text-[var(--muted)] mb-1">{'ชื่อยา *'}</label>
@@ -76,7 +76,7 @@ function DrugForm({
             onChange={e => set('drug_name', e.target.value)}
             placeholder="เช่น Paracetamol, Amoxicillin"
             required
-            className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]"
+            className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)]"
           />
         </div>
         {field('ความแรง (strength)', 'strength', 'เช่น 500mg, 10mg/5ml')}
@@ -95,7 +95,7 @@ function DrugForm({
             value={form.price ?? ''}
             onChange={e => setForm(f => ({ ...f, price: e.target.value ? Number(e.target.value) : null }))}
             placeholder="0.00"
-            className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]"
+            className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)]"
           />
         </div>
       </div>
@@ -184,8 +184,8 @@ export default function AdminDrugsPage() {
     <div className="max-w-5xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
-          <IconPill size={20} className="text-[var(--hw-green-dk)]" />
-          <h1 className="text-lg font-bold">{'คลังยา'}</h1>
+          <IconPill size={20} className="text-[var(--hw-accent)]" />
+          <h1 className="hw-title">{'คลังยา'}</h1>
           <span className="text-xs text-[var(--muted)] ml-1">({drugs.length} รายการ)</span>
         </div>
         <button
@@ -202,7 +202,7 @@ export default function AdminDrugsPage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="ค้นหาชื่อยา หรือหมวดหมู่..."
-          className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]"
+          className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)]"
         />
       </div>
 
@@ -231,8 +231,8 @@ export default function AdminDrugsPage() {
                 />
               ) : (
                 <div className={`bg-[var(--card-bg)] border rounded-2xl px-4 py-3 flex items-start gap-3 transition-opacity ${!drug.is_active ? 'opacity-50' : 'border-[var(--border)]'}`}>
-                  <div className="w-9 h-9 rounded-full bg-[var(--hw-green-dk)]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <IconPill size={16} className="text-[var(--hw-green-dk)]" />
+                  <div className="w-9 h-9 rounded-full bg-[var(--hw-accent)]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <IconPill size={16} className="text-[var(--hw-accent)]" />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -240,7 +240,7 @@ export default function AdminDrugsPage() {
                       <span className="font-semibold text-sm">{drug.drug_name.toUpperCase()}</span>
                       {drug.strength && <span className="text-xs text-[var(--muted)]">{drug.strength}</span>}
                       {drug.category && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--hw-green-dk)]/10 text-[var(--hw-green-dk)] font-medium">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--hw-accent)]/10 text-[var(--hw-accent)] font-medium">
                           {drug.category}
                         </span>
                       )}

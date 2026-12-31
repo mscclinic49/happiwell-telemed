@@ -124,7 +124,7 @@ function UserAvatar({ name, size = 32 }: { name: string; size?: number }) {
   return (
     <div
       className="rounded-full flex items-center justify-center font-bold text-white flex-shrink-0"
-      style={{ width: size, height: size, background: 'var(--hw-green)', fontSize: size * 0.42 }}
+      style={{ width: size, height: size, background: 'linear-gradient(135deg, #4A63E0, #2F3FA8)', fontFamily: 'var(--font-kanit)', fontSize: size * 0.42 }}
     >
       {initial}
     </div>
@@ -146,9 +146,9 @@ function MenuItems({ onClose, onSignOut }: { onClose: () => void; onSignOut: () 
                 key={href}
                 href={href}
                 onClick={onClose}
-                className="flex items-center gap-2.5 px-2 py-2.5 rounded-[10px] text-sm hover:bg-[var(--hw-mint-bg)] transition-colors"
+                className="flex items-center gap-2.5 px-2 py-2.5 rounded-[10px] text-sm hover:bg-[var(--hw-accent-bg)] transition-colors"
               >
-                <Icon size={16} className="text-[var(--hw-green-dk)] flex-shrink-0" />
+                <Icon size={16} className="text-[var(--hw-accent)] flex-shrink-0" />
                 {label}
               </Link>
             ))}
@@ -187,7 +187,7 @@ function ProfileDropdown({ displayName, email, onSignOut }: {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(v => !v)}
-        className="flex items-center gap-2 w-full px-3 py-2 rounded-xl hover:bg-[var(--hw-mint-bg)] transition-colors"
+        className="flex items-center gap-2 w-full px-3 py-2 rounded-xl hover:bg-[var(--hw-accent-bg)] transition-colors"
       >
         <UserAvatar name={displayName} size={32} />
         <div className="flex-1 min-w-0 text-left">
@@ -293,8 +293,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (needsVerify) return (
     <div className="flex h-screen items-center justify-center p-6 bg-[var(--background)]">
       <div className="max-w-sm w-full text-center">
-        <div className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mx-auto mb-4">
-          <IconShieldOff size={32} className="text-orange-400" />
+        <div className="w-16 h-16 rounded-full bg-[var(--hw-warn-bg)] flex items-center justify-center mx-auto mb-4">
+          <IconShieldOff size={32} className="text-[var(--hw-orange)]" />
         </div>
         <h2 className="text-lg font-bold mb-2">{'ยืนยันตัวตนก่อน'}</h2>
         <p className="text-sm text-[var(--muted)] mb-5">{'กรุณายืนยันตัวตนด้วยบัตรประชาชนก่อนพบแพทย์ ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ'}</p>
@@ -323,7 +323,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={href} href={href}
                 className={`font-display flex items-center gap-3 px-3 py-3 rounded-[10px] text-base font-medium transition-colors ${
-                  active ? 'text-[var(--hw-green-dk)] font-semibold bg-[var(--hw-mint-bg)]' : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--hw-mint-bg)]'
+                  active ? 'text-[var(--hw-accent)] font-semibold bg-[var(--hw-accent-bg)]' : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--hw-accent-bg)]'
                 }`}>
                 <div className="relative">
                   <Icon size={21} strokeWidth={active ? 2.2 : 1.8} />
@@ -371,7 +371,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={href} href={href}
                 className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium transition-colors ${
-                  active ? 'text-[var(--hw-green-dk)]' : 'text-[var(--muted)]'
+                  active ? 'text-[var(--hw-accent)]' : 'text-[var(--muted)]'
                 }`}>
                 <div className="relative">
                   <Icon size={22} strokeWidth={active ? 2.2 : 1.6} />

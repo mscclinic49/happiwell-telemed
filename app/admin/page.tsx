@@ -6,7 +6,7 @@ import { createBrowserClient } from '@supabase/ssr'
 import Link from 'next/link'
 import { useAuth } from '@/lib/auth-context'
 import {
-  IconCalendarClock, IconClock, IconUsers, IconBook2,
+  IconCalendarClock, IconClock, IconUsers,
   IconCheck, IconChevronRight,
 } from '@tabler/icons-react'
 
@@ -25,15 +25,14 @@ type Stats = {
   todayCount: number
   pendingAppt: number
   totalPatients: number
-  pendingHealth: number
   todayAppts: TodayAppt[]
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  pending:   'bg-yellow-500/15 text-yellow-500',
-  confirmed: 'bg-blue-400/15 text-blue-400',
-  completed: 'bg-emerald-500/15 text-emerald-500',
-  cancelled: 'bg-red-500/15 text-red-400',
+  pending:   'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]',
+  confirmed: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]',
+  completed: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]',
+  cancelled: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]',
 }
 const STATUS_LABEL: Record<string, string> = {
   pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'เสร็จสิ้น', cancelled: 'ยกเลิก',
@@ -54,23 +53,17 @@ export default function AdminDashboard() {
         .gte('scheduled_at', todayStart.toISOString()).lte('scheduled_at', todayEnd.toISOString()),
       sb.from('hw_appointments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       sb.from('hw_users').select('id', { count: 'exact', head: true }).eq('role', 'patient'),
-      // pending health items
-      sb.from('hw_medications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      sb.from('hw_vaccines').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      sb.from('hw_lab_results').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
-      sb.from('hw_medical_history').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       // today appointments detail
       sb.from('hw_appointments')
         .select('id, scheduled_at, status, hw_users(full_name, first_name), hw_doctors(full_name)')
         .gte('scheduled_at', todayStart.toISOString())
         .lte('scheduled_at', todayEnd.toISOString())
         .order('scheduled_at'),
-    ]).then(([tc, pa, tp, pm, pv, pl, ph, ta]) => {
+    ]).then(([tc, pa, tp, ta]) => {
       setStats({
         todayCount:    tc.count ?? 0,
         pendingAppt:   pa.count ?? 0,
         totalPatients: tp.count ?? 0,
-        pendingHealth: (pm.count ?? 0) + (pv.count ?? 0) + (pl.count ?? 0) + (ph.count ?? 0),
         todayAppts:    (ta.data as unknown as TodayAppt[]) ?? [],
       })
       setLoading(false)
@@ -79,7 +72,7 @@ export default function AdminDashboard() {
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green)] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
     </div>
   )
 
@@ -87,40 +80,36 @@ export default function AdminDashboard() {
 
   return (
     <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
-      <h1 className="text-xl font-bold mb-1">{'ภาพรวม'}</h1>
-      <p className="text-sm text-[var(--muted)] mb-6">
-        {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-      </p>
+      <section className="hw-hero rounded-[24px] px-6 py-6 md:px-8 md:py-7 mb-5">
+        <p className="text-sm opacity-85">{new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <h1 className="hw-title mt-1">{s.todayCount > 0 ? `วันนี้มีนัด ${s.todayCount} ราย` : 'วันนี้ยังไม่มีนัด'}</h1>
+        <p className="text-sm opacity-85 mt-1">{'นัดปรึกษาออนไลน์ทั้งคลินิกวันนี้'}</p>
+      </section>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
         <StatCard
-          icon={<IconCalendarClock size={20} className="text-[var(--hw-green-dk)]" />}
-          iconBg="bg-[var(--hw-green-dk)]/15"
+          icon={<IconCalendarClock size={20} className="text-[var(--hw-accent)]" />}
+          iconBg="bg-[var(--hw-accent)]/15"
           label={'นัดหมายวันนี้'} value={s.todayCount}
           href="/admin/appointments" />
         <StatCard
-          icon={<IconClock size={20} className="text-[#ef9f27]" />}
-          iconBg="bg-[#ef9f27]/15"
+          icon={<IconClock size={20} className="text-[var(--hw-warn)]" />}
+          iconBg="bg-[var(--hw-warn-bg)]"
           label={'รอยืนยัน'} value={s.pendingAppt}
           href="/admin/appointments" urgent={s.pendingAppt > 0} />
         <StatCard
-          icon={<IconUsers size={20} className="text-[#378add]" />}
-          iconBg="bg-[#378add]/15"
+          icon={<IconUsers size={20} className="text-[var(--hw-accent)]" />}
+          iconBg="bg-[var(--hw-accent-bg)]"
           label={'คนไข้ทั้งหมด'} value={s.totalPatients}
           href="/admin/patients" />
-        <StatCard
-          icon={<IconBook2 size={20} className="text-purple-400" />}
-          iconBg="bg-purple-500/15"
-          label={'รออนุมัติสุขภาพ'} value={s.pendingHealth}
-          href="/admin/health-book" urgent={s.pendingHealth > 0} />
       </div>
 
       {/* Today's appointments */}
       <div className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-sm">{'นัดหมายวันนี้'}</h2>
-          <Link href="/admin/appointments" className="text-xs text-[var(--hw-green-dk)] font-medium flex items-center gap-0.5">
+          <h2 className="font-semibold text-base">{'นัดหมายวันนี้'}</h2>
+          <Link href="/admin/appointments" className="text-xs text-[var(--hw-accent)] font-medium flex items-center gap-0.5">
             {'ดูทั้งหมด'}<IconChevronRight size={13} />
           </Link>
         </div>
@@ -170,7 +159,7 @@ function StatCard({ icon, iconBg, label, value, href, urgent }: {
         {icon}
       </div>
       <div>
-        <div className="text-2xl font-bold text-[var(--foreground)]">{value}</div>
+        <div className="font-display text-3xl font-semibold leading-none text-[var(--foreground)]">{value}</div>
         <div className="text-xs text-[var(--muted)] mt-0.5">{label}</div>
       </div>
     </Link>

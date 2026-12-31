@@ -80,20 +80,20 @@ export function RemedPanel({ patientId, allergy, currentRxId, existing, onClose,
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold tabular-nums">{thDate(v.date)}</span>
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${v.source === 'clinic' ? 'bg-[var(--hw-blue-bg)] text-blue-700' : 'bg-[var(--hw-mint-bg)] text-green-700'}`}>{v.source === 'clinic' ? 'คลินิก' : 'เทเลเมด'}</span>
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${v.source === 'clinic' ? 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]' : 'bg-[var(--hw-accent-bg)] text-[var(--hw-ok)]'}`}>{v.source === 'clinic' ? 'คลินิก' : 'เทเลเมด'}</span>
                       </div>
                       <div className="text-xs text-[var(--muted)] truncate">{[v.doctor, v.diagnosis].filter(Boolean).join(' · ')}</div>
                     </div>
                     <button type="button" disabled={!pickable.length} onClick={() => set(pickable, !all)}
-                      className="h-9 px-3 rounded-full text-xs font-semibold text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/10 disabled:opacity-40">{all ? 'ไม่เลือก' : 'เลือกทั้งหมด'}</button>
+                      className="h-9 px-3 rounded-full text-xs font-semibold text-[var(--hw-accent)] hover:bg-[var(--hw-accent)]/10 disabled:opacity-40">{all ? 'ไม่เลือก' : 'เลือกทั้งหมด'}</button>
                   </div>
                   <ul className="divide-y divide-[var(--hw-field)]">
                     {v.items.map((i, n) => {
                       const ok = usable(i), on = picked.get(i.drug_name) === i, hit = allergyHit(i.drug_name, allergy)
                       return (
                         <li key={n}>
-                          <label className={`flex items-start gap-3 px-3.5 py-2.5 ${ok ? 'cursor-pointer hover:bg-[var(--hw-green-dk)]/5' : 'opacity-50'}`}>
-                            <input type="checkbox" checked={on} disabled={!ok} onChange={e => set([i], e.target.checked)} className="mt-0.5 w-[18px] h-[18px] flex-shrink-0 accent-[var(--hw-green-dk)]" />
+                          <label className={`flex items-start gap-3 px-3.5 py-2.5 ${ok ? 'cursor-pointer hover:bg-[var(--hw-accent)]/5' : 'opacity-50'}`}>
+                            <input type="checkbox" checked={on} disabled={!ok} onChange={e => set([i], e.target.checked)} className="mt-0.5 w-[18px] h-[18px] flex-shrink-0 accent-[var(--hw-accent)]" />
                             <span className="flex-1 min-w-0">
                               <span className="flex items-baseline gap-2">
                                 <span className="flex-1 min-w-0 text-sm font-semibold break-words">{i.drug_name}</span>

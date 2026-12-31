@@ -44,8 +44,8 @@ export default function FavoritesPage() {
   return (
     <div className="max-w-2xl mx-auto px-5 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <IconHeart size={22} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-xl font-bold">{'แพทย์ที่ชื่นชอบ'}</h1>
+        <IconHeart size={22} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'แพทย์ที่ชื่นชอบ'}</h1>
       </div>
 
       {loading && (
@@ -59,7 +59,7 @@ export default function FavoritesPage() {
           <IconHeartOff size={44} className="mx-auto mb-3 opacity-25" />
           <p className="text-sm font-medium">{'ยังไม่มีแพทย์ที่ชื่นชอบ'}</p>
           <p className="text-xs mt-1 opacity-70">{'กดไอคอนหัวใจบนการ์ดแพทย์เพื่อเพิ่ม'}</p>
-          <Link href="/doctors" className="inline-block mt-4 px-5 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]" style={{ background: 'var(--hw-primary)' }}>
+          <Link href="/doctors" className="inline-block mt-4 px-5 py-2.5 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)]">
             {'ค้นหาแพทย์'}
           </Link>
         </div>
@@ -82,15 +82,14 @@ export default function FavoritesPage() {
                 <div className="flex items-center gap-1.5 text-xs text-[var(--muted)] mt-0.5">
                   <IconStethoscope size={12} />
                   <span>{doc.specialty ?? 'ทั่วไป'}</span>
-                  {doc.is_online && <span className="w-1.5 h-1.5 rounded-full bg-green-500 ml-1" />}
+                  {doc.is_online && <span className="w-1.5 h-1.5 rounded-full bg-[var(--hw-ok)] ml-1" />}
                 </div>
                 <div className="text-xs text-[var(--muted)] mt-0.5">{'฿'}{doc.consultation_fee} / ครั้ง</div>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <Link
                   href={`/book/${doc.id}`}
-                  className="px-3 py-1.5 rounded-full text-xs font-semibold text-[var(--hw-on-primary)]"
-                  style={{ background: 'var(--hw-primary)' }}
+                  className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)]"
                 >
                   {'นัดหมาย'}
                 </Link>

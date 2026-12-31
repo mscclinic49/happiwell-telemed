@@ -56,7 +56,7 @@ function ResetPasswordContent() {
     setTimeout(() => router.push('/login'), 3000)
   }
 
-  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)] transition-colors'
+  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)] transition-colors'
 
   return (
     <main className="min-h-screen flex items-center justify-center p-5 bg-[var(--background)]">
@@ -67,8 +67,8 @@ function ResetPasswordContent() {
 
         {done && (
           <div className="text-center">
-            <div className="w-16 h-16 rounded-full bg-[var(--hw-green-dk)]/15 flex items-center justify-center mx-auto mb-4">
-              <IconCircleCheck size={36} className="text-[var(--hw-green-dk)]" />
+            <div className="w-16 h-16 rounded-full bg-[var(--hw-accent)]/15 flex items-center justify-center mx-auto mb-4">
+              <IconCircleCheck size={36} className="text-[var(--hw-ok)]" />
             </div>
             <h2 className="text-lg font-bold mb-2">{'เปลี่ยนรหัสผ่านสำเร็จ'}</h2>
             <p className="text-sm text-[var(--muted)]">{'กำลังพาไปหน้าเข้าสู่ระบบ...'}</p>
@@ -83,8 +83,7 @@ function ResetPasswordContent() {
             <h2 className="text-lg font-bold mb-2">{'ลิงก์หมดอายุหรือไม่ถูกต้อง'}</h2>
             <p className="text-sm text-[var(--muted)] mb-5">{'ลิงก์นี้ใช้ได้เพียง 1 ชั่วโมง กรุณาขอลิงก์ใหม่'}</p>
             <a href="/forgot-password"
-              className="inline-block px-6 py-2.5 rounded-full text-sm font-semibold text-[var(--hw-on-primary)] transition-opacity hover:opacity-90"
-              style={{ background: 'var(--hw-primary)' }}>
+              className="inline-block px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] transition-opacity hover:opacity-90">
               {'ขอลิงก์ใหม่'}
             </a>
           </div>
@@ -92,14 +91,14 @@ function ResetPasswordContent() {
 
         {!done && !invalid && !ready && (
           <div className="text-center py-12">
-            <div className="w-8 h-8 border-2 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 border-2 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-sm text-[var(--muted)]">{'กำลังตรวจสอบ...'}</p>
           </div>
         )}
 
         {!done && !invalid && ready && (
           <>
-            <h1 className="text-xl font-bold mb-2 text-center">{'ตั้งรหัสผ่านใหม่'}</h1>
+            <h1 className="hw-title mb-2 text-center">{'ตั้งรหัสผ่านใหม่'}</h1>
             <p className="text-sm text-[var(--muted)] text-center mb-6">{'รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร'}</p>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -137,8 +136,7 @@ function ResetPasswordContent() {
                 </div>
               )}
               <button type="submit" disabled={saving || password !== confirm || password.length < 8}
-                className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-                style={{ background: 'var(--hw-primary)' }}>
+                className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity">
                 {saving ? 'กำลังบันทึก...' : 'บันทึกรหัสผ่านใหม่'}
               </button>
             </form>
@@ -153,7 +151,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
       <main className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-        <div className="w-8 h-8 border-2 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
       </main>
     }>
       <ResetPasswordContent />

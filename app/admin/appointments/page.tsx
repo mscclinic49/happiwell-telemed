@@ -15,13 +15,13 @@ type Appt = {
 }
 
 const STATUS_CFG: Record<string, { label: string; color: string }> = {
-  pending:   { label: 'รอยืนยัน',  color: 'bg-yellow-500/15 text-yellow-500' },
-  confirmed: { label: 'ยืนยันแล้ว', color: 'bg-blue-400/15 text-blue-400' },
-  completed: { label: 'เสร็จสิ้น',  color: 'bg-emerald-500/15 text-emerald-500' },
-  cancelled: { label: 'ยกเลิก',    color: 'bg-red-500/15 text-red-400' },
+  pending:   { label: 'รอยืนยัน',  color: 'bg-[var(--hw-warn-bg)] text-[var(--hw-warn)]' },
+  confirmed: { label: 'ยืนยันแล้ว', color: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]' },
+  completed: { label: 'เสร็จสิ้น',  color: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]' },
+  cancelled: { label: 'ยกเลิก',    color: 'bg-[var(--hw-red-bg)] text-[var(--hw-danger)]' },
 }
 
-const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-green-dk)]'
+const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-sm focus:outline-none focus:border-[var(--hw-accent)]'
 
 export default function AdminAppointmentsPage() {
   const { user } = useAuth()
@@ -102,13 +102,12 @@ export default function AdminAppointmentsPage() {
     <div className="max-w-5xl mx-auto px-5 py-6 pb-12">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <IconCalendarClock size={20} className="text-[var(--hw-green-dk)]" />
-          <h1 className="text-lg font-bold">{'จัดการนัดหมาย'}</h1>
+          <IconCalendarClock size={20} className="text-[var(--hw-accent)]" />
+          <h1 className="hw-title">{'จัดการนัดหมาย'}</h1>
         </div>
         <button
           onClick={() => { setShowForm(v => !v); setError(null) }}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[var(--hw-on-primary)]"
-          style={{ background: 'var(--hw-primary)' }}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)]"
         >
           {showForm ? <IconX size={15} /> : <IconPlus size={15} />}
           {showForm ? 'ยกเลิก' : 'สร้างนัดหมาย'}
@@ -116,7 +115,7 @@ export default function AdminAppointmentsPage() {
       </div>
 
       {success && (
-        <div className="flex items-center gap-2 p-3 bg-[var(--hw-green-dk)]/10 border border-[var(--hw-green-dk)]/30 rounded-[10px] text-[var(--hw-green-dk)] text-sm mb-4">
+        <div className="flex items-center gap-2 p-3 bg-[var(--hw-accent)]/10 border border-[var(--hw-accent)]/30 rounded-[10px] text-[var(--hw-accent)] text-sm mb-4">
           <IconCheck size={15} />{'สร้างนัดหมายเรียบร้อยแล้ว'}
         </div>
       )}
@@ -191,8 +190,7 @@ export default function AdminAppointmentsPage() {
           )}
 
           <button type="submit" disabled={saving}
-            className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity"
-            style={{ background: 'var(--hw-primary)' }}>
+            className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] hover:opacity-90 disabled:opacity-40 transition-opacity">
             {saving ? 'กำลังบันทึก...' : 'สร้างนัดหมาย (ยืนยันแล้ว)'}
           </button>
         </form>
@@ -229,13 +227,12 @@ export default function AdminAppointmentsPage() {
                 <div className="flex gap-2">
                   {a.status === 'pending' && (
                     <button onClick={() => updateStatus(a.id, 'confirmed')}
-                      className="flex-1 text-xs py-2 rounded-full font-medium text-[var(--hw-on-primary)]"
-                      style={{ background: 'var(--hw-primary)' }}>
+                      className="flex-1 text-xs py-2 rounded-full font-medium bg-[var(--hw-primary)] text-[var(--hw-on-primary)]">
                       {'ยืนยัน'}
                     </button>
                   )}
                   <button onClick={() => updateStatus(a.id, 'completed')}
-                    className="flex-1 text-xs py-2 rounded-full font-medium bg-blue-600 text-white">
+                    className="flex-1 text-xs py-2 rounded-full font-medium bg-[var(--hw-primary)] text-white">
                     {'เสร็จสิ้น'}
                   </button>
                   <button onClick={() => updateStatus(a.id, 'cancelled')}

@@ -37,7 +37,7 @@ type RxData = {
   } | null
 }
 
-const inputCls = 'w-full px-2.5 py-1.5 text-sm border border-[var(--border)] rounded-[8px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)]'
+const inputCls = 'w-full px-2.5 py-1.5 text-sm border border-[var(--border)] rounded-[8px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)]'
 
 export default function AdminRxEditPage() {
   const { rxId } = useParams<{ rxId: string }>()
@@ -101,7 +101,7 @@ export default function AdminRxEditPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
@@ -110,7 +110,7 @@ export default function AdminRxEditPage() {
     return (
       <div className="max-w-3xl mx-auto px-5 py-10 text-center text-[var(--muted)]">
         <p>{error}</p>
-        <Link href="/admin/prescriptions" className="text-sm text-[var(--hw-green-dk)] mt-4 inline-block">← กลับ</Link>
+        <Link href="/admin/prescriptions" className="text-sm text-[var(--hw-accent)] mt-4 inline-block">← กลับ</Link>
       </div>
     )
   }
@@ -128,8 +128,8 @@ export default function AdminRxEditPage() {
         </Link>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <IconPill size={18} className="text-[var(--hw-green-dk)]" />
-            <h1 className="text-lg font-bold truncate">{'แก้ไขใบสั่งยา'}</h1>
+            <IconPill size={18} className="text-[var(--hw-accent)]" />
+            <h1 className="hw-title truncate">{'แก้ไขใบสั่งยา'}</h1>
           </div>
           <p className="text-xs text-[var(--muted)] mt-0.5">
             {patientName}{' · '}{doctorName}
@@ -139,8 +139,8 @@ export default function AdminRxEditPage() {
       </div>
 
       {rx?.diagnosis && (
-        <div className="mb-4 px-4 py-2.5 bg-[var(--hw-mint-bg)] rounded-[10px]">
-          <p className="text-xs font-medium text-[var(--hw-green-dk)]">{'การวินิจฉัย'}</p>
+        <div className="mb-4 px-4 py-2.5 bg-[var(--hw-accent-bg)] rounded-[10px]">
+          <p className="text-xs font-medium text-[var(--hw-accent)]">{'การวินิจฉัย'}</p>
           <p className="text-sm mt-0.5">{rx.diagnosis}</p>
         </div>
       )}

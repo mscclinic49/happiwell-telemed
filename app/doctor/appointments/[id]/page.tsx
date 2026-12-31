@@ -6,10 +6,11 @@ import { useParams, useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { useAuth } from '@/lib/auth-context'
 import { ConsultChat } from '@/components/ConsultChat'
+import { DoctorHealthBook } from '@/components/DoctorHealthBook'
 import { RxEditor } from '@/components/RxEditor'
 import { newItem, saveRx, type RxItem } from '@/lib/rx'
 import {
-  IconArrowLeft, IconPill, IconMessage2, IconPrinter,
+  IconArrowLeft, IconPill, IconMessage2, IconPrinter, IconBook2,
   IconCheck, IconUser, IconPhone, IconVideo,
 } from '@tabler/icons-react'
 
@@ -40,8 +41,8 @@ const STATUS_LABEL: Record<string, string> = {
   pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'เสร็จสิ้น', cancelled: 'ยกเลิก',
 }
 const STATUS_CLS: Record<string, string> = {
-  pending: 'bg-[var(--hw-yellow-bg)] text-yellow-700', confirmed: 'bg-[var(--hw-mint-bg)] text-green-700',
-  completed: 'bg-[var(--hw-blue-bg)] text-blue-700', cancelled: 'bg-[var(--hw-red-bg)] text-red-700',
+  pending: 'bg-[var(--hw-yellow-bg)] text-[var(--hw-warn)]', confirmed: 'bg-[var(--hw-accent-bg)] text-[var(--hw-accent)]',
+  completed: 'bg-[var(--hw-ok-bg)] text-[var(--hw-ok)]', cancelled: 'bg-[var(--hw-red-bg)] text-red-700',
 }
 const GENDER: Record<string, string> = { male: 'ชาย', female: 'หญิง', other: 'อื่น' }
 
@@ -80,7 +81,7 @@ export default function ConsultationPage() {
   const [existingRxId, setExistingRxId] = useState<string | null>(null)
 
   const [tab, setTab] = useState<'video' | 'rx'>('video')
-  const [side, setSide] = useState<'rx' | 'chat'>('rx')
+  const [side, setSide] = useState<'rx' | 'book' | 'chat'>('rx')
   const [vitals, setVitals] = useState<Vitals | null>(null)
 
   // Load appointment + doctor
@@ -210,7 +211,7 @@ export default function ConsultationPage() {
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">
-      <div className="w-8 h-8 border-4 border-[var(--hw-green-dk)] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-[var(--hw-accent)] border-t-transparent rounded-full animate-spin" />
     </div>
   )
   if (!appt) return <div className="p-8 text-center text-[var(--muted)]">{'ไม่พบนัดหมาย'}</div>
@@ -252,8 +253,8 @@ export default function ConsultationPage() {
         <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 border-r border-[var(--border)] overflow-y-auto bg-[var(--card-bg)]">
           <div className="p-4 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[var(--hw-green-dk)]/15 flex items-center justify-center flex-shrink-0">
-                <IconUser size={22} className="text-[var(--hw-green-dk)]" />
+              <div className="w-12 h-12 rounded-full bg-[var(--hw-accent)]/15 flex items-center justify-center flex-shrink-0">
+                <IconUser size={22} className="text-[var(--hw-accent)]" />
               </div>
               <div className="min-w-0">
                 <div className="font-semibold text-sm truncate text-[var(--foreground)]">{patientName}</div>
@@ -325,8 +326,8 @@ export default function ConsultationPage() {
             />
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center gap-4 p-8">
-              <div className="w-20 h-20 rounded-full bg-[var(--hw-green-dk)]/10 flex items-center justify-center">
-                <IconVideo size={36} className="text-[var(--hw-green-dk)]" />
+              <div className="w-20 h-20 rounded-full bg-[var(--hw-accent)]/10 flex items-center justify-center">
+                <IconVideo size={36} className="text-[var(--hw-accent)]" />
               </div>
               <div className="text-center">
                 <div className="font-semibold text-[var(--foreground)] mb-1">{'วิดีโอคอล'}</div>
@@ -342,8 +343,7 @@ export default function ConsultationPage() {
                 <div className="text-xs text-red-400 bg-red-500/10 px-4 py-2 rounded-[10px]">{callError}</div>
               )}
               <button onClick={startCall} disabled={startingCall || !identityConfirmed}
-                className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity"
-                style={{ background: 'var(--hw-primary)' }}>
+                className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] text-sm hover:opacity-90 disabled:opacity-50 transition-opacity">
                 <IconVideo size={18} />
                 {startingCall ? 'กำลังเปิดห้อง...' : roomExists ? 'กลับเข้าห้องวิดีโอ' : 'เริ่มวิดีโอคอล'}
               </button>
@@ -352,10 +352,10 @@ export default function ConsultationPage() {
         </div>
 
         {/* RIGHT: Rx form */}
-        <div className={`relative flex flex-col w-full lg:w-[440px] flex-shrink-0 border-l border-[var(--border)] ${side === 'chat' ? 'overflow-hidden' : 'overflow-y-auto'} bg-[var(--card-bg)] ${tab === 'video' ? 'hidden lg:flex' : 'flex'}`}>
+        <div className={`relative flex flex-col w-full lg:w-[440px] flex-shrink-0 border-l border-[var(--border)] ${side !== 'rx' ? 'overflow-hidden' : 'overflow-y-auto'} bg-[var(--card-bg)] ${tab === 'video' ? 'hidden lg:flex' : 'flex'}`}>
           <div className="px-4 pt-3 pb-2 border-b border-[var(--border)] bg-[var(--card-bg)] sticky top-0 z-20">
             <div className="flex gap-1 mb-2" role="tablist">
-              {([['rx', 'ใบสั่งยา', IconPill], ['chat', 'แชทกับคนไข้', IconMessage2]] as const).map(([k, label, Icon]) => (
+              {([['rx', 'ใบสั่งยา', IconPill], ['book', 'สมุดสุขภาพ', IconBook2], ['chat', 'แชทกับคนไข้', IconMessage2]] as const).map(([k, label, Icon]) => (
                 <button key={k} role="tab" aria-selected={side === k} onClick={() => setSide(k)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${side === k ? 'bg-[var(--hw-primary)] text-[var(--hw-on-primary)]' : 'text-[var(--muted)] hover:bg-[var(--background)]'}`}>
                   <Icon size={14} />{label}
@@ -363,6 +363,11 @@ export default function ConsultationPage() {
               ))}
             </div>
           </div>
+          {side === 'book' && (
+            <div className="absolute inset-x-0 bottom-0 top-[52px] z-10 bg-[var(--card-bg)] overflow-y-auto">
+              <DoctorHealthBook appointmentId={apptId} />
+            </div>
+          )}
           {side === 'chat' && user && (
             <div className="absolute inset-x-0 bottom-0 top-[52px] z-10 bg-[var(--card-bg)]">
               <ConsultChat appointmentId={apptId} me={user.id} />
@@ -376,13 +381,13 @@ export default function ConsultationPage() {
             <div>
               <label htmlFor="dx" className="block text-sm font-semibold mb-1.5">{'วินิจฉัย'}</label>
               <textarea id="dx" value={diagnosis} onChange={e => { setDiagnosis(e.target.value); setDirty(true) }} rows={2}
-                className="w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
+                className="w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)] resize-none" />
             </div>
             <RxEditor items={rxItems} onChange={setRxItems} patientId={patient?.id ?? null} allergy={allergy} currentRxId={existingRxId} />
             <div>
               <label htmlFor="rxnote" className="block text-sm font-semibold mb-1.5">{'หมายเหตุ'}</label>
               <textarea id="rxnote" value={rxNotes} onChange={e => { setRxNotes(e.target.value); setDirty(true) }} rows={2}
-                className="w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)] resize-none" />
+                className="w-full px-3 py-2 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)] resize-none" />
             </div>
           </div>
 
@@ -398,7 +403,7 @@ export default function ConsultationPage() {
                 <IconPrinter size={16} />{'พิมพ์ใบสั่งยา'}
               </button>
               <button onClick={complete} disabled={updatingStatus || savingRx || !active}
-                className="col-span-2 h-11 rounded-full font-semibold text-sm flex items-center justify-center gap-1.5 border-2 border-[var(--hw-green-dk)] text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/10 disabled:opacity-45">
+                className="col-span-2 h-11 rounded-full font-semibold text-sm flex items-center justify-center gap-1.5 border-2 border-[var(--hw-accent)] text-[var(--hw-accent)] hover:bg-[var(--hw-accent)]/10 disabled:opacity-45">
                 <IconCheck size={16} />{appt.status === 'completed' ? 'ตรวจเสร็จแล้ว' : dirty ? 'บันทึกและจบการตรวจ' : 'จบการตรวจ'}
               </button>
             </div>
@@ -414,7 +419,7 @@ export default function ConsultationPage() {
         ].map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium transition-colors ${
-              tab === t.key ? 'text-[var(--hw-green-dk)]' : 'text-[var(--muted)]'
+              tab === t.key ? 'text-[var(--hw-accent)]' : 'text-[var(--muted)]'
             }`}>
             <t.Icon size={20} strokeWidth={tab === t.key ? 2.2 : 1.6} />
             {t.label}

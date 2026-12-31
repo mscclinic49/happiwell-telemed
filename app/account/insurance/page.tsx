@@ -39,19 +39,19 @@ export default function InsurancePage() {
     setSaving(false)
   }
 
-  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-green-dk)]'
+  const inputClass = 'w-full px-4 py-3 rounded-[10px] border border-[var(--border)] bg-[var(--card-bg)] text-base focus:outline-none focus:border-[var(--hw-accent)]'
 
   if (loading) return <div className="max-w-lg mx-auto px-5 py-10 text-[var(--muted)] text-sm">{'กำลังโหลด...'}</div>
 
   return (
     <div className="max-w-lg mx-auto px-5 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <IconShield size={22} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-xl font-bold">{'สิทธิเบิกจ่าย'}</h1>
+        <IconShield size={22} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'สิทธิเบิกจ่าย'}</h1>
       </div>
 
       {success && (
-        <div className="flex items-center gap-2 p-3 bg-[var(--hw-mint-bg)] border border-[var(--hw-green-dk)] rounded-[14px] mb-4 text-[var(--hw-green-dk)] text-sm">
+        <div className="flex items-center gap-2 p-3 bg-[var(--hw-accent-bg)] border border-[var(--hw-accent)] rounded-[14px] mb-4 text-[var(--hw-accent)] text-sm">
           <IconCheck size={16} /><span>{'บันทึกข้อมูลสำเร็จ'}</span>
         </div>
       )}
@@ -61,12 +61,12 @@ export default function InsurancePage() {
           <label className="block text-sm font-medium mb-1.5">{'ประเภทสิทธิ์'}</label>
           <div className="space-y-2">
             {TYPES.map(t => (
-              <label key={t} className={`flex items-center gap-3 px-4 py-3 rounded-[10px] border-2 cursor-pointer transition-colors ${form.insurance_type === t ? 'border-[var(--hw-green-dk)] bg-[var(--hw-mint-bg)]' : 'border-[var(--border)] hover:border-[var(--hw-green-dk)]'}`}>
+              <label key={t} className={`flex items-center gap-3 px-4 py-3 rounded-[10px] border-2 cursor-pointer transition-colors ${form.insurance_type === t ? 'border-[var(--hw-accent)] bg-[var(--hw-accent-bg)]' : 'border-[var(--border)] hover:border-[var(--hw-accent)]'}`}>
                 <input type="radio" className="hidden" checked={form.insurance_type === t} onChange={() => setForm(f => ({ ...f, insurance_type: t }))} />
-                <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${form.insurance_type === t ? 'border-[var(--hw-green-dk)] bg-[var(--hw-green-dk)]' : 'border-[var(--border)]'}`}>
+                <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${form.insurance_type === t ? 'border-[var(--hw-accent)] bg-[var(--hw-accent)]' : 'border-[var(--border)]'}`}>
                   {form.insurance_type === t && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                 </span>
-                <span className={`text-sm font-medium ${form.insurance_type === t ? 'text-[var(--hw-green-dk)]' : ''}`}>{t}</span>
+                <span className={`text-sm font-medium ${form.insurance_type === t ? 'text-[var(--hw-accent)]' : ''}`}>{t}</span>
               </label>
             ))}
           </div>
@@ -95,7 +95,7 @@ export default function InsurancePage() {
           </div>
         )}
 
-        <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity" style={{ background: 'var(--hw-primary)' }}>
+        <button type="submit" disabled={saving} className="w-full py-3 rounded-full font-semibold bg-[var(--hw-primary)] text-[var(--hw-on-primary)] disabled:opacity-40 hover:opacity-90 transition-opacity">
           {saving ? 'กำลังบันทึก...' : 'บันทึกข้อมูลสิทธิ์'}
         </button>
       </form>

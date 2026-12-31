@@ -18,7 +18,7 @@ function loadDrugs() {
   return drugCache
 }
 
-const field = 'w-full h-10 px-3 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-green-dk)] focus:ring-2 focus:ring-[var(--hw-green-dk)]/20'
+const field = 'w-full h-10 px-3 text-sm border border-[var(--hw-field)] rounded-[10px] bg-[var(--card-bg)] focus:outline-none focus:border-[var(--hw-accent)] focus:ring-2 focus:ring-[var(--hw-accent)]/20'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -73,7 +73,7 @@ function DrugSearch({ value, onText, onPick }: { value: string; onText: (v: stri
           {hits.map(({ d, name }, i) => (
             <li key={d.id} role="option" aria-selected={i === hi}>
               <button type="button" onPointerEnter={() => setHi(i)} onClick={() => pick(d)}
-                className={`w-full text-left px-3 py-2 ${i === hi ? 'bg-[var(--hw-green-dk)]/10' : ''}`}>
+                className={`w-full text-left px-3 py-2 ${i === hi ? 'bg-[var(--hw-accent)]/10' : ''}`}>
                 <span className="block text-sm font-semibold">{name}</span>
                 <span className="block text-xs text-[var(--muted)]">{usageLine(d) || 'ยังไม่มีวิธีใช้ตั้งต้น'}</span>
               </button>
@@ -127,7 +127,7 @@ export function RxEditor({ items, onChange, patientId, allergy, currentRxId }: {
         <h2 className="text-sm font-semibold">{'รายการยา'}</h2>
         {patientId && (
           <button type="button" onClick={() => setRemed(true)}
-            className="h-9 px-3.5 rounded-full text-sm font-semibold flex items-center gap-1.5 bg-[var(--hw-green-dk)]/12 text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/20">
+            className="h-9 px-3.5 rounded-full text-sm font-semibold flex items-center gap-1.5 bg-[var(--hw-accent)]/12 text-[var(--hw-accent)] hover:bg-[var(--hw-accent)]/20">
             <IconHistory size={16} />{'ยาเดิม (Remed)'}
           </button>
         )}
@@ -196,7 +196,7 @@ export function RxEditor({ items, onChange, patientId, allergy, currentRxId }: {
       </ol>
 
       <button type="button" onClick={add}
-        className="mt-2 w-full h-11 rounded-[14px] border border-dashed border-[var(--hw-green-dk)]/60 text-sm font-semibold text-[var(--hw-green-dk)] flex items-center justify-center gap-1.5 hover:bg-[var(--hw-green-dk)]/8">
+        className="mt-2 w-full h-11 rounded-[14px] border border-dashed border-[var(--hw-accent)]/60 text-sm font-semibold text-[var(--hw-accent)] flex items-center justify-center gap-1.5 hover:bg-[var(--hw-accent)]/8">
         <IconPlus size={16} />{'เพิ่มยา'}
       </button>
 

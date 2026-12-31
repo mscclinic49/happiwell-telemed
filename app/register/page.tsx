@@ -65,7 +65,7 @@ export default function RegisterPage() {
     return (
       <main className="min-h-screen p-6 max-w-md mx-auto flex flex-col items-center justify-center text-center">
         <div className="text-5xl mb-4">📧</div>
-        <h1 className="text-2xl font-bold mb-2">ตรวจสอบอีเมลของคุณ</h1>
+        <h1 className="hw-title mb-2">ตรวจสอบอีเมลของคุณ</h1>
         <p className="text-[var(--muted)]">
           ส่งลิงก์ยืนยันไปที่ <strong>{email}</strong> แล้ว
           <br />
@@ -81,7 +81,7 @@ export default function RegisterPage() {
     <main className="min-h-screen p-6 max-w-md mx-auto">
       <div className="mt-10 mb-8 flex flex-col items-center">
         <Image src="/logo-hc.png" alt="HappiWell Clinic" width={240} height={80} className="object-contain mb-6" priority />
-        <h1 className="font-display text-2xl font-bold">สมัครใช้งาน</h1>
+        <h1 className="hw-title">สมัครใช้งาน</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -184,7 +184,7 @@ export default function RegisterPage() {
           type="submit"
           disabled={loading}
           className="w-full text-white py-3 rounded-full font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
-          style={{ background: 'linear-gradient(120deg, var(--hw-brand-blue), var(--hw-brand-blue-dk))' }}
+          style={{ background: 'var(--hw-grad)', borderRadius: 14, fontFamily: 'var(--font-kanit)' }}
         >
           {loading ? 'กำลังสมัคร...' : 'สมัครใช้งาน'}
         </button>

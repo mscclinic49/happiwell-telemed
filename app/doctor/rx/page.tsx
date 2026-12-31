@@ -47,8 +47,8 @@ export default function DoctorRxPage() {
   return (
     <div className="max-w-5xl mx-auto px-5 py-6 pb-8">
       <div className="flex items-center gap-2 mb-5">
-        <IconPill size={20} className="text-[var(--hw-green-dk)]" />
-        <h1 className="text-lg font-bold">{'ใบสั่งยา'}</h1>
+        <IconPill size={20} className="text-[var(--hw-accent)]" />
+        <h1 className="hw-title">{'ใบสั่งยา'}</h1>
       </div>
 
       {loading ? (
@@ -70,8 +70,8 @@ export default function DoctorRxPage() {
             return (
               <div key={rx.id}
                 className="bg-[var(--card-bg)] border border-[var(--border)] rounded-[14px] px-4 py-3 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[var(--hw-green-dk)]/10 flex items-center justify-center flex-shrink-0">
-                  <IconUser size={16} className="text-[var(--hw-green-dk)]" />
+                <div className="w-9 h-9 rounded-full bg-[var(--hw-accent)]/10 flex items-center justify-center flex-shrink-0">
+                  <IconUser size={16} className="text-[var(--hw-accent)]" />
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -82,7 +82,7 @@ export default function DoctorRxPage() {
                       {thDate(dt)}
                     </span>
                     {rx.diagnosis && (
-                      <span className="text-xs px-2 py-0.5 bg-[var(--hw-mint-bg)] text-[var(--hw-green-dk)] rounded-full truncate max-w-[160px]">
+                      <span className="text-xs px-2 py-0.5 bg-[var(--hw-accent-bg)] text-[var(--hw-accent)] rounded-full truncate max-w-[160px]">
                         {rx.diagnosis}
                       </span>
                     )}
@@ -95,13 +95,13 @@ export default function DoctorRxPage() {
                     href={`/rx/${rx.id}/print`}
                     target="_blank"
                     title="พิมพ์"
-                    className="p-2 rounded-full text-[var(--muted)] hover:text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/10 transition-colors">
+                    className="p-2 rounded-full text-[var(--muted)] hover:text-[var(--hw-accent)] hover:bg-[var(--hw-accent)]/10 transition-colors">
                     <IconPrinter size={16} />
                   </Link>
                   <Link
                     href={`/doctor/rx/${rx.id}/edit`}
                     title="แก้ไข"
-                    className="p-2 rounded-full text-[var(--muted)] hover:text-[var(--hw-green-dk)] hover:bg-[var(--hw-green-dk)]/10 transition-colors">
+                    className="p-2 rounded-full text-[var(--muted)] hover:text-[var(--hw-accent)] hover:bg-[var(--hw-accent)]/10 transition-colors">
                     <IconEdit size={16} />
                   </Link>
                 </div>
